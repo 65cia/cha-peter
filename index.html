@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chá de Fralda</title>
+<style>
+  :root { --bg:#f4f9fc; --card:#fff; --txt:#25343f; --main:#4aa3c7; --livre:#e6f4fa; --ocup:#d9d9d9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); }
+  header { text-align:center; padding:24px 16px 8px; }
+  h1 { margin:0 0 6px; font-size:1.6rem; }
+  p.sub { margin:0; opacity:.8; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  #grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:8px; }
+  .num { padding:14px 0; border:0; border-radius:10px; background:var(--livre); color:var(--txt);
+         font-size:1rem; font-weight:600; cursor:pointer; }
+  .num.ocupado { background:var(--ocup); color:#888; cursor:not-allowed; text-decoration:line-through; }
+  .legenda { font-size:.85rem; margin:12px 0; opacity:.8; }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none;
+             align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .overlay.on { display:flex; }
+  .box { background:var(--card); border-radius:14px; padding:20px; width:100%; max-width:420px;
+         max-height:90vh; overflow:auto; }
+  .box h2 { margin-top:0; }
+  label { display:block; margin:10px 0 4px; font-size:.9rem; }
+  input, select { width:100%; padding:10px; font-size:1rem; border:1px solid #ccc; border-radius:8px; }
+  .btns { display:flex; gap:8px; margin-top:16px; }
+  button.p, button.s { flex:1; padding:12px; border:0; border-radius:8px; font-size:1rem; cursor:pointer; }
+  button.p { background:var(--main); color:#fff; }
+  button.s { background:#eee; }
+  #msg { margin-top:10px; font-size:.9rem; color:#c0392b; }
+  footer { text-align:center; padding:24px; }
+  footer a { color:var(--txt); opacity:.6; font-size:.85rem; cursor:pointer; text-decoration:underline; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:10px; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid #eee; }
+  .tw { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍼 Chá de Fralda</h1>
+  <p class="sub">Escolha um número para participar do sorteio!</p>
+</header>
+
+<main>
+  <div class="legenda">Azul = disponível · Cinza = já reservado</div>
+  <div id="grade">Carregando...</div>
+</main>
+
+<footer><a id="abrirAdmin">Área da organização</a></footer>
+
+<!-- Formulário -->
+<div class="overlay" id="ovForm">
+  <div class="box">
+    <h2>Número <span id="numEscolhido"></span></h2>
+    <label>Nome completo</label>
+    <input id="nome" autocomplete="name">
+    <label>Telefone (WhatsApp)</label>
+    <input id="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999">
+    <label>Como vai contribuir?</label>
+    <select id="forma">
+      <option value="Fraldas">Fraldas</option>
+      <option value="Pagamento">Pagamento (Pix)</option>
+    </select>
+    <div id="msg"></div>
+    <div class="btns">
+      <button class="s" id="cancelar">Cancelar</button>
+      <button class="p" id="confirmar">Reservar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin -->
+<div class="overlay" id="ovAdmin">
+  <div class="box" style="max-width:640px">
+    <h2>Reservas</h2>
+    <div id="loginAdmin">
+      <label>Senha</label>
+      <input id="senha" type="password">
+      <div id="msgAdmin" style="color:#c0392b;margin-top:8px"></div>
+      <div class="btns">
+        <button class="s" id="fecharAdmin1">Fechar</button>
+        <button class="p" id="entrarAdmin">Entrar</button>
+      </div>
+    </div>
+    <div id="painelAdmin" style="display:none">
+      <input id="busca" placeholder="Buscar nome, telefone ou número">
+      <div id="resumo" class="legenda"></div>
+      <div class="tw"><table>
+        <thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th></tr></thead>
+        <tbody id="corpo"></tbody>
+      </table></div>
+      <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONFIGURAÇÃO =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTWGS2TRBHIBUJxF47kaFPlh6AkHtqNJctoHH8AjOeLaMsg/exec';
+const TOTAL = 100; // quantidade de números
+// ========================
+
+const $ = id => document.getElementById(id);
+let ocupados = [], escolhido = null, dadosAdmin = [], senhaAdmin = '';
+
+async function carregar() {
+  try {
+    const r = await fetch(API_URL);
+    const j = await r.json();
+    ocupados = j.ocupados || [];
+  } catch (e) {
+    $('grade').textContent = 'Erro ao carregar. Tente novamente.';
+    return;
+  }
+  desenhar();
+}
+
+function desenhar() {
+  const g = $('grade');
+  g.innerHTML = '';
+  for (let i = 1; i <= TOTAL; i++) {
+    const b = document.createElement('button');
+    const ocup = ocupados.includes(i);
+    b.className = 'num' + (ocup ? ' ocupado' : '');
+    b.textContent = i;
+    if (!ocup) b.onclick = () => abrirForm(i);
+    g.appendChild(b);
+  }
+}
+
+function abrirForm(n) {
+  escolhido = n;
+  $('numEscolhido').textContent = n;
+  $('msg').textContent = '';
+  $('ovForm').classList.add('on');
+}
+function fecharForm() { $('ovForm').classList.remove('on'); }
+
+$('cancelar').onclick = fecharForm;
+$('confirmar').onclick = async () => {
+  const nome = $('nome').value.trim();
+  const telefone = $('telefone').value.trim();
+  if (nome.length < 3 || telefone.replace(/\D/g, '').length < 10) {
+    $('msg').textContent = 'Preencha nome e telefone corretamente.';
+    return;
+  }
+  $('confirmar').disabled = true;
+  $('msg').textContent = 'Reservando...';
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ numero: escolhido, nome, telefone, forma: $('forma').value })
+    });
+    const j = await r.json();
+    if (j.ok) {
+      alert('Número ' + escolhido + ' reservado! Obrigado, ' + nome.split(' ')[0] + '! 💙');
+      $('nome').value = ''; $('telefone').value = '';
+      fecharForm();
+    } else {
+      $('msg').textContent = j.erro || 'Não foi possível reservar.';
+    }
+  } catch (e) {
+    $('msg').textContent = 'Erro de conexão. Tente novamente.';
+  }
+  $('confirmar').disabled = false;
+  carregar();
+};
+
+// ----- Admin -----
+$('abrirAdmin').onclick = () => $('ovAdmin').classList.add('on');
+function fecharAdmin() {
+  $('ovAdmin').classList.remove('on');
+  $('painelAdmin').style.display = 'none';
+  $('loginAdmin').style.display = 'block';
+  $('senha').value = ''; senhaAdmin = '';
+}
+$('fecharAdmin1').onclick = fecharAdmin;
+$('fecharAdmin2').onclick = fecharAdmin;
+
+$('entrarAdmin').onclick = async () => {
+  $('msgAdmin').textContent = 'Verificando...';
+  try {
+    const r = await fetch(API_URL + '?acao=admin&senha=' + encodeURIComponent($('senha').value));
+    const j = await r.json();
+    if (!j.ok) { $('msgAdmin').textContent = j.erro; return; }
+    dadosAdmin = j.dados.sort((a, b) => a.numero - b.numero);
+    $('loginAdmin').style.display = 'none';
+    $('painelAdmin').style.display = 'block';
+    $('msgAdmin').textContent = '';
+    listar();
+  } catch (e) {
+    $('msgAdmin').textContent = 'Erro de conexão.';
+  }
+};
+
+function listar() {
+  const q = $('busca').value.toLowerCase();
+  const f = dadosAdmin.filter(d =>
+    (d.numero + ' ' + d.nome + ' ' + d.telefone).toLowerCase().includes(q));
+  const nF = dadosAdmin.filter(d => d.forma === 'Fraldas').length;
+  $('resumo').textContent = dadosAdmin.length + ' reservas · ' + nF + ' fraldas · ' +
+    (dadosAdmin.length - nF) + ' pagamento';
+  $('corpo').innerHTML = f.map(d =>
+    '<tr><td>' + d.numero + '</td><td>' + esc(d.nome) + '</td><td>' +
+    esc(d.telefone) + '</td><td>' + esc(d.forma) + '</td></tr>').join('');
+}
+$('busca').oninput = listar;
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+carregar();
+</script>
+</body>
+</html>
