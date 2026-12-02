@@ -3,94 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chá de Fralda</title>
+<title>Chá de Fralda do Peter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
 <style>
-  :root { --bg:#f4f9fc; --card:#fff; --txt:#25343f; --main:#4aa3c7; --livre:#e6f4fa; --ocup:#d9d9d9; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); }
-  header { text-align:center; padding:24px 16px 8px; }
-  h1 { margin:0 0 6px; font-size:1.6rem; }
-  p.sub { margin:0; opacity:.8; }
-  main { max-width:640px; margin:0 auto; padding:16px; }
-  #grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:8px; }
-  .num { padding:14px 0; border:0; border-radius:10px; background:var(--livre); color:var(--txt);
-         font-size:1rem; font-weight:600; cursor:pointer; }
-  .num.ocupado { background:var(--ocup); color:#888; cursor:not-allowed; text-decoration:line-through; }
-  .legenda { font-size:.85rem; margin:12px 0; opacity:.8; }
-  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none;
-             align-items:center; justify-content:center; padding:16px; z-index:10; }
-  .overlay.on { display:flex; }
-  .box { background:var(--card); border-radius:14px; padding:20px; width:100%; max-width:420px;
-         max-height:90vh; overflow:auto; }
-  .box h2 { margin-top:0; }
-  label { display:block; margin:10px 0 4px; font-size:.9rem; }
-  input, select { width:100%; padding:10px; font-size:1rem; border:1px solid #ccc; border-radius:8px; }
-  .btns { display:flex; gap:8px; margin-top:16px; }
-  button.p, button.s { flex:1; padding:12px; border:0; border-radius:8px; font-size:1rem; cursor:pointer; }
-  button.p { background:var(--main); color:#fff; }
-  button.s { background:#eee; }
-  #msg { margin-top:10px; font-size:.9rem; color:#c0392b; }
-  footer { text-align:center; padding:24px; }
-  footer a { color:var(--txt); opacity:.6; font-size:.85rem; cursor:pointer; text-decoration:underline; }
-  table { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:10px; }
-  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid #eee; }
-  .tw { overflow-x:auto; }
+:root{
+  --space:#070a24;--space2:#111844;--space3:#202866;
+  --cyan:#62e7ff;--cyan2:#2aaed4;--orange:#ff914d;
+  --gold:#ffe6a6;--white:#f7f9ff;--muted:#b9c5e8;
+  --panel:rgba(19,28,75,.78);--line:rgba(112,224,255,.24);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--white);
+  font-family:'Poppins',system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(61,104,202,.30),transparent 42%),
+    radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),
+    radial-gradient(1px 1px at 90px 80px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 150px 20px,var(--gold),transparent),
+    radial-gradient(1px 1px at 60px 140px,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 170px 160px,#bfefff,transparent),
+    linear-gradient(180deg,#070a24 0%,#111844 62%,#21164d 100%);
+  background-size:auto,200px 200px,200px 200px,200px 200px,200px 200px,200px 200px,100% 100%;
+  background-attachment:fixed;
+}
+button,input,select{font:inherit}
+header{
+  position:relative;overflow:hidden;text-align:center;
+  padding:34px 16px 38px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(12,20,61,.34),rgba(12,20,61,.06));
+}
+header:before{
+  content:"";position:absolute;width:360px;height:230px;left:50%;top:15px;
+  transform:translateX(-50%);border-radius:50%;
+  background:rgba(67,191,255,.11);filter:blur(65px);pointer-events:none;
+}
+header>*{position:relative}
+.astro{width:136px;margin:0 auto 9px;display:block;animation:flutuar 5s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(77,225,255,.48))}
+.planeta{position:absolute;top:20px;right:max(12px,calc(50% - 300px));width:105px;opacity:.92;filter:drop-shadow(0 0 12px rgba(255,210,140,.22))}
+.lua{position:absolute;top:78px;left:max(16px,calc(50% - 300px));width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a9adc4 70%);box-shadow:0 0 22px rgba(255,255,255,.35)}
+.lua:after{content:'';position:absolute;left:22px;top:10px;width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.14);box-shadow:-10px 14px 0 -1px rgba(0,0,0,.12)}
+@keyframes flutuar{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+.pre{font-family:'Orbitron',sans-serif;font-weight:600;letter-spacing:2.5px;font-size:.68rem;color:var(--cyan);text-transform:uppercase}
+h1{font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(1.75rem,7vw,3rem);line-height:1.15;margin:12px 0 10px;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+h1 span{color:var(--orange);text-shadow:0 0 20px rgba(255,145,77,.45)}
+.sub{margin:0;color:#e3eaff;font-size:.98rem}
+.info{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:18px auto 0;max-width:600px;color:var(--gold);font-size:.86rem}
+.info:empty{display:none}
+.info-item{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(255,230,166,.22);background:rgba(9,15,48,.52);border-radius:999px}
+main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 34px}
+.passo{position:relative;background:linear-gradient(135deg,rgba(30,48,112,.76),rgba(15,24,67,.82));border:1px solid var(--line);border-radius:18px;padding:17px 18px;margin-bottom:20px;box-shadow:0 12px 35px rgba(0,0,0,.16);backdrop-filter:blur(8px);font-size:.91rem;line-height:1.65;color:#e7edff}
+.passo:before{content:"✦";position:absolute;right:16px;top:12px;color:rgba(98,231,255,.38);font-size:1.25rem}
+.passo b{color:var(--cyan)}
+.status-card{padding:17px 18px 15px;margin:0 0 15px;border-radius:18px;border:1px solid var(--line);background:rgba(14,22,65,.76);box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.status-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+#contador{font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--gold);line-height:1.5}
+.status-icon{font-size:1.25rem}
+.progress-track{height:7px;border-radius:20px;background:rgba(255,255,255,.10);overflow:hidden}
+#progressFill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--cyan),#9a8bff,var(--orange));box-shadow:0 0 12px rgba(98,231,255,.45);transition:width .4s ease}
+.grid-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 12px}
+.grid-title strong{font-family:'Orbitron',sans-serif;font-size:.82rem;letter-spacing:.5px}
+.grid-title span{font-size:.72rem;color:var(--muted)}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(57px,1fr));gap:11px}
+.num{position:relative;aspect-ratio:1;border:1px solid rgba(255,255,255,.23);border-radius:50%;cursor:pointer;color:#fff;font-family:'Orbitron',sans-serif;font-weight:600;font-size:.96rem;transition:transform .18s,box-shadow .18s,filter .18s;box-shadow:inset -5px -7px 12px rgba(0,0,0,.28),0 5px 13px rgba(0,0,0,.20),0 0 12px rgba(77,225,255,.16)}
+.num.c0{background:radial-gradient(circle at 32% 25%,#a2f2ff,#329ddc 58%,#174b9c)}
+.num.c1{background:radial-gradient(circle at 32% 25%,#e0c7ff,#8b66e5 58%,#442b9b)}
+.num.c2{background:radial-gradient(circle at 32% 25%,#ffd7a1,#f1843b 58%,#a84418)}
+.num:hover{transform:translateY(-3px) scale(1.055);box-shadow:inset -5px -7px 12px rgba(0,0,0,.28),0 8px 20px rgba(0,0,0,.25),0 0 19px rgba(255,255,255,.38);filter:brightness(1.08)}
+.num:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.num.ocupado{background:radial-gradient(circle at 35% 28%,#3a426e,#171d43 70%);color:transparent;cursor:not-allowed;box-shadow:inset 0 4px 12px rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.18)}
+.num.ocupado:hover{transform:none;filter:none}
+.num.ocupado:after{content:'🚀';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;opacity:.66}
+.legenda{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;font-size:.78rem;color:var(--muted);margin:17px 0 0}
+footer{text-align:center;padding:16px 16px 34px}
+footer a{display:inline-block;color:#aab8df;font-size:.76rem;cursor:pointer;text-decoration:none;border-bottom:1px dotted rgba(170,184,223,.5);padding:5px 2px}
+footer a:hover{color:var(--cyan)}
+.overlay{position:fixed;inset:0;background:rgba(2,4,20,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.on{display:flex}
+.box{background:linear-gradient(160deg,#18245b,#0d143c);color:var(--white);border:1px solid rgba(98,231,255,.3);border-radius:22px;padding:24px;width:100%;max-width:430px;max-height:92vh;overflow:auto;box-shadow:0 22px 70px rgba(0,0,0,.48),0 0 32px rgba(77,225,255,.13)}
+.box h2{font-family:'Orbitron',sans-serif;font-size:1.15rem;line-height:1.4;margin:0 0 10px;color:#fff}
+.box h2 span{color:var(--orange)}
+.box label{display:block;margin:14px 0 6px;font-size:.82rem;font-weight:600;color:#dce6ff}
+.box input,.box select{width:100%;padding:12px 13px;font-size:.95rem;font-family:inherit;color:#fff;background:#0a1237;border:1px solid rgba(150,177,237,.32);border-radius:11px;outline:none}
+.box input::placeholder{color:#8795c2}
+.box input:focus,.box select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(98,231,255,.13)}
+.box select option{background:#101a49;color:#fff}
+.btns{display:flex;gap:10px;margin-top:20px}
+button.p,button.s{flex:1;min-height:45px;padding:12px;border:0;border-radius:11px;font-family:'Orbitron',sans-serif;font-weight:600;font-size:.78rem;cursor:pointer;transition:transform .15s,filter .15s}
+button.p{background:linear-gradient(135deg,#ffad68,#ed642d);color:#fff;box-shadow:0 7px 18px rgba(237,100,45,.22)}
+button.s{background:rgba(255,255,255,.10);color:#e8edff;border:1px solid rgba(255,255,255,.14)}
+button.p:hover,button.s:hover{transform:translateY(-1px);filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+#msg,#msgAdmin{margin-top:10px;font-size:.86rem;color:#ffaaa6;line-height:1.5}
+.ok{text-align:center}.ok .big{font-size:3.4rem;filter:drop-shadow(0 0 14px rgba(98,231,255,.4))}
+.ok p{color:#dce6ff;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:10px;color:#e8edff}
+th{background:#27366f;color:#fff;position:sticky;top:0}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.15)}
+.tw{overflow-x:auto;border-radius:10px}
+.resumo{font-size:.83rem;margin:10px 0;color:var(--gold);font-weight:600}
+#busca{margin-top:5px}
+@media(max-width:480px){
+ header{padding:27px 14px 30px}.astro{width:120px}.planeta{width:75px;right:5px;top:18px}.lua{left:9px;top:67px;width:32px;height:32px}
+ .pre{font-size:.58rem;letter-spacing:1.7px}h1{font-size:clamp(1.65rem,8vw,2.25rem)}
+ main{width:min(100% - 22px,720px);padding-top:18px}
+ .passo{padding:15px;font-size:.86rem}
+ #grade{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+ .num{font-size:.88rem}
+ .box{padding:21px 18px;border-radius:19px}
+ .btns{gap:8px}
+}
 </style>
+
 </head>
 <body>
 <header>
-  <h1>🍼 Chá de Fralda</h1>
-  <p class="sub">Escolha um número para participar do sorteio!</p>
+  <div class="lua"></div>
+  <svg class="planeta" viewBox="0 0 120 80" aria-hidden="true">
+    <defs><radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#e0702b"/></radialGradient></defs>
+    <ellipse cx="60" cy="40" rx="58" ry="12" fill="none" stroke="#ffe9a8" stroke-width="3" opacity=".6" transform="rotate(-18 60 40)"/>
+    <circle cx="60" cy="40" r="26" fill="url(#pg)"/>
+    <path d="M6 54 Q60 70 114 28" fill="none" stroke="#ffe9a8" stroke-width="3" opacity=".7" transform="rotate(0)" clip-path="inset(50% 0 0 0)"/>
+  </svg>
+  <svg class="astro" viewBox="0 0 120 150" aria-label="Astronauta">
+    <defs><linearGradient id="vis" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a6b"/><stop offset="1" stop-color="#4de1ff"/></linearGradient></defs>
+    <rect x="22" y="58" width="76" height="52" rx="14" fill="#cfd6e6"/>
+    <rect x="14" y="70" width="24" height="14" rx="7" fill="#fff" transform="rotate(-25 26 77)"/>
+    <rect x="82" y="70" width="24" height="14" rx="7" fill="#fff" transform="rotate(25 94 77)"/>
+    <rect x="34" y="62" width="52" height="58" rx="16" fill="#fff"/>
+    <rect x="48" y="84" width="24" height="16" rx="3" fill="#4de1ff"/>
+    <rect x="40" y="112" width="16" height="26" rx="7" fill="#fff"/><rect x="64" y="112" width="16" height="26" rx="7" fill="#fff"/>
+    <rect x="38" y="134" width="20" height="10" rx="5" fill="#ff8a3d"/><rect x="62" y="134" width="20" height="10" rx="5" fill="#ff8a3d"/>
+    <circle cx="60" cy="40" r="30" fill="#fff"/>
+    <ellipse cx="60" cy="40" rx="21" ry="17" fill="url(#vis)"/>
+    <ellipse cx="53" cy="34" rx="6" ry="3" fill="#fff" opacity=".6"/>
+  </svg>
+  <div class="pre">MISSÃO PETER · DECOLAGEM EM BREVE</div>
+  <h1>Chá de Fralda<br>do <span id="nomeBebe">Peter</span></h1>
+  <p class="sub">Escolha seu número e embarque nessa viagem 🚀</p>
+  <div class="info" id="info"></div>
 </header>
 
 <main>
-  <div class="legenda">Azul = disponível · Cinza = já reservado</div>
+  <div class="passo"><b>Como funciona:</b> toque em um planeta disponível, preencha seus dados e escolha se vai
+    contribuir com <b>fraldas</b> ou <b>pagamento</b>. Você concorre ao sorteio!</div>
+  <section class="status-card" aria-live="polite">
+    <div class="status-top">
+      <div id="contador">Carregando disponibilidade...</div>
+      <div class="status-icon" aria-hidden="true">🪐</div>
+    </div>
+    <div class="progress-track" aria-label="Progresso das reservas">
+      <div id="progressFill"></div>
+    </div>
+  </section>
+  <div class="grid-title"><strong>ESCOLHA SEU PLANETA</strong><span>Toque em um número livre</span></div>
   <div id="grade">Carregando...</div>
+  <div class="legenda"><span>🪐 Disponível</span><span>🚀 Reservado</span></div>
 </main>
 
 <footer><a id="abrirAdmin">Área da organização</a></footer>
 
-<!-- Formulário -->
 <div class="overlay" id="ovForm">
   <div class="box">
-    <h2>Número <span id="numEscolhido"></span></h2>
-    <label>Nome completo</label>
-    <input id="nome" autocomplete="name">
-    <label>Telefone (WhatsApp)</label>
-    <input id="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999">
-    <label>Como vai contribuir?</label>
-    <select id="forma">
-      <option value="Fraldas">Fraldas</option>
-      <option value="Pagamento">Pagamento (Pix)</option>
-    </select>
-    <div id="msg"></div>
-    <div class="btns">
-      <button class="s" id="cancelar">Cancelar</button>
-      <button class="p" id="confirmar">Reservar</button>
+    <div id="formArea">
+      <h2>Seu planeta escolhido: <span id="numEscolhido"></span></h2>
+      <label>Nome completo</label>
+      <input id="nome" autocomplete="name">
+      <label>Telefone (WhatsApp)</label>
+      <input id="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999">
+      <label>Como vai contribuir?</label>
+      <select id="forma"><option value="Fraldas">Fraldas</option><option value="Pagamento">Pagamento (Pix)</option></select>
+      <div id="msg"></div>
+      <div class="btns"><button class="s" id="cancelar">Cancelar</button><button class="p" id="confirmar">Reservar</button></div>
+    </div>
+    <div id="okArea" class="ok" style="display:none">
+      <div class="big">🚀</div>
+      <h2>Tripulação confirmada!</h2>
+      <p id="okTxt"></p>
+      <div class="btns"><button class="p" id="fecharOk">Fechar</button></div>
     </div>
   </div>
 </div>
 
-<!-- Admin -->
 <div class="overlay" id="ovAdmin">
   <div class="box" style="max-width:640px">
-    <h2>Reservas</h2>
+    <h2>Central de comando · Reservas</h2>
     <div id="loginAdmin">
-      <label>Senha</label>
-      <input id="senha" type="password">
-      <div id="msgAdmin" style="color:#c0392b;margin-top:8px"></div>
-      <div class="btns">
-        <button class="s" id="fecharAdmin1">Fechar</button>
-        <button class="p" id="entrarAdmin">Entrar</button>
-      </div>
+      <label>Senha</label><input id="senha" type="password"><div id="msgAdmin"></div>
+      <div class="btns"><button class="s" id="fecharAdmin1">Fechar</button><button class="p" id="entrarAdmin">Entrar</button></div>
     </div>
     <div id="painelAdmin" style="display:none">
       <input id="busca" placeholder="Buscar nome, telefone ou número">
-      <div id="resumo" class="legenda"></div>
-      <div class="tw"><table>
-        <thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th></tr></thead>
-        <tbody id="corpo"></tbody>
-      </table></div>
+      <div id="resumo" class="resumo"></div>
+      <div class="tw"><table><thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th></tr></thead><tbody id="corpo"></tbody></table></div>
       <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
     </div>
   </div>
@@ -99,117 +208,82 @@
 <script>
 // ===== CONFIGURAÇÃO =====
 const API_URL = 'https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTWGS2TRBHIBUJxF47kaFPlh6AkHtqNJctoHH8AjOeLaMsg/exec';
-const TOTAL = 100; // quantidade de números
+const TOTAL = 100;
+const BEBE = 'Peter';
+const DATA_EVENTO = '';   // ex.: '📅 20/01/2027 às 15h'
+const LOCAL_EVENTO = '';  // ex.: '📍 Salão de festas, Rua X, 123'
 // ========================
 
 const $ = id => document.getElementById(id);
-let ocupados = [], escolhido = null, dadosAdmin = [], senhaAdmin = '';
+let ocupados = [], escolhido = null, dadosAdmin = [];
+$('nomeBebe').textContent = BEBE;
+$('info').innerHTML = [
+  DATA_EVENTO ? '<span class="info-item">' + esc(DATA_EVENTO) + '</span>' : '',
+  LOCAL_EVENTO ? '<span class="info-item">' + esc(LOCAL_EVENTO) + '</span>' : ''
+].filter(Boolean).join('');
 
 async function carregar() {
-  try {
-    const r = await fetch(API_URL);
-    const j = await r.json();
-    ocupados = j.ocupados || [];
-  } catch (e) {
-    $('grade').textContent = 'Erro ao carregar. Tente novamente.';
-    return;
-  }
+  try { const j = await (await fetch(API_URL)).json(); ocupados = j.ocupados || []; }
+  catch (e) { $('grade').textContent = 'Erro ao carregar. Tente novamente.'; return; }
   desenhar();
 }
-
 function desenhar() {
-  const g = $('grade');
-  g.innerHTML = '';
+  const g = $('grade'); g.innerHTML = '';
   for (let i = 1; i <= TOTAL; i++) {
-    const b = document.createElement('button');
-    const ocup = ocupados.includes(i);
-    b.className = 'num' + (ocup ? ' ocupado' : '');
-    b.textContent = i;
-    if (!ocup) b.onclick = () => abrirForm(i);
+    const b = document.createElement('button'), oc = ocupados.includes(i);
+    b.className = 'num c' + (i % 3) + (oc ? ' ocupado' : ''); b.textContent = i; b.setAttribute('aria-label', 'Número ' + i + (oc ? ', reservado' : ', disponível'));
+    if (!oc) b.onclick = () => abrirForm(i);
     g.appendChild(b);
   }
+  const livres = Math.max(0, TOTAL - ocupados.length);
+  $('contador').textContent = livres + ' de ' + TOTAL + ' números disponíveis';
+  $('progressFill').style.width = Math.min(100, (ocupados.length / TOTAL) * 100) + '%';
 }
-
 function abrirForm(n) {
-  escolhido = n;
-  $('numEscolhido').textContent = n;
-  $('msg').textContent = '';
+  escolhido = n; $('numEscolhido').textContent = n; $('msg').textContent = '';
+  $('formArea').style.display = 'block'; $('okArea').style.display = 'none';
   $('ovForm').classList.add('on');
 }
 function fecharForm() { $('ovForm').classList.remove('on'); }
+$('cancelar').onclick = fecharForm; $('fecharOk').onclick = fecharForm;
 
-$('cancelar').onclick = fecharForm;
 $('confirmar').onclick = async () => {
-  const nome = $('nome').value.trim();
-  const telefone = $('telefone').value.trim();
-  if (nome.length < 3 || telefone.replace(/\D/g, '').length < 10) {
-    $('msg').textContent = 'Preencha nome e telefone corretamente.';
-    return;
-  }
-  $('confirmar').disabled = true;
-  $('msg').textContent = 'Reservando...';
+  const nome = $('nome').value.trim(), telefone = $('telefone').value.trim();
+  if (nome.length < 3 || telefone.replace(/\D/g, '').length < 10) { $('msg').textContent = 'Preencha nome e telefone corretamente.'; return; }
+  $('confirmar').disabled = true; $('msg').textContent = 'Reservando...';
   try {
-    const r = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ numero: escolhido, nome, telefone, forma: $('forma').value })
-    });
-    const j = await r.json();
+    const j = await (await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ numero: escolhido, nome, telefone, forma: $('forma').value }) })).json();
     if (j.ok) {
-      alert('Número ' + escolhido + ' reservado! Obrigado, ' + nome.split(' ')[0] + '! 💙');
+      $('okTxt').textContent = 'Número ' + escolhido + ' reservado, ' + nome.split(' ')[0] + '! Sua participação está confirmada. Obrigado por embarcar nessa missão com o ' + BEBE + ' 💙';
+      $('formArea').style.display = 'none'; $('okArea').style.display = 'block';
       $('nome').value = ''; $('telefone').value = '';
-      fecharForm();
-    } else {
-      $('msg').textContent = j.erro || 'Não foi possível reservar.';
-    }
-  } catch (e) {
-    $('msg').textContent = 'Erro de conexão. Tente novamente.';
-  }
-  $('confirmar').disabled = false;
-  carregar();
+    } else $('msg').textContent = j.erro || 'Não foi possível reservar.';
+  } catch (e) { $('msg').textContent = 'Erro de conexão. Tente novamente.'; }
+  $('confirmar').disabled = false; carregar();
 };
 
-// ----- Admin -----
 $('abrirAdmin').onclick = () => $('ovAdmin').classList.add('on');
-function fecharAdmin() {
-  $('ovAdmin').classList.remove('on');
-  $('painelAdmin').style.display = 'none';
-  $('loginAdmin').style.display = 'block';
-  $('senha').value = ''; senhaAdmin = '';
-}
-$('fecharAdmin1').onclick = fecharAdmin;
-$('fecharAdmin2').onclick = fecharAdmin;
-
+function fecharAdmin() { $('ovAdmin').classList.remove('on'); $('painelAdmin').style.display='none'; $('loginAdmin').style.display='block'; $('senha').value=''; }
+$('fecharAdmin1').onclick = fecharAdmin; $('fecharAdmin2').onclick = fecharAdmin;
 $('entrarAdmin').onclick = async () => {
   $('msgAdmin').textContent = 'Verificando...';
   try {
-    const r = await fetch(API_URL + '?acao=admin&senha=' + encodeURIComponent($('senha').value));
-    const j = await r.json();
+    const j = await (await fetch(API_URL + '?acao=admin&senha=' + encodeURIComponent($('senha').value))).json();
     if (!j.ok) { $('msgAdmin').textContent = j.erro; return; }
     dadosAdmin = j.dados.sort((a, b) => a.numero - b.numero);
-    $('loginAdmin').style.display = 'none';
-    $('painelAdmin').style.display = 'block';
-    $('msgAdmin').textContent = '';
-    listar();
-  } catch (e) {
-    $('msgAdmin').textContent = 'Erro de conexão.';
-  }
+    $('loginAdmin').style.display = 'none'; $('painelAdmin').style.display = 'block'; $('msgAdmin').textContent = ''; listar();
+  } catch (e) { $('msgAdmin').textContent = 'Erro de conexão.'; }
 };
-
 function listar() {
   const q = $('busca').value.toLowerCase();
-  const f = dadosAdmin.filter(d =>
-    (d.numero + ' ' + d.nome + ' ' + d.telefone).toLowerCase().includes(q));
+  const f = dadosAdmin.filter(d => (d.numero + ' ' + d.nome + ' ' + d.telefone).toLowerCase().includes(q));
   const nF = dadosAdmin.filter(d => d.forma === 'Fraldas').length;
-  $('resumo').textContent = dadosAdmin.length + ' reservas · ' + nF + ' fraldas · ' +
-    (dadosAdmin.length - nF) + ' pagamento';
-  $('corpo').innerHTML = f.map(d =>
-    '<tr><td>' + d.numero + '</td><td>' + esc(d.nome) + '</td><td>' +
-    esc(d.telefone) + '</td><td>' + esc(d.forma) + '</td></tr>').join('');
+  $('resumo').textContent = dadosAdmin.length + ' reservas · ' + nF + ' fraldas · ' + (dadosAdmin.length - nF) + ' pagamento';
+  $('corpo').innerHTML = f.map(d => '<tr><td>' + d.numero + '</td><td>' + esc(d.nome) + '</td><td>' + esc(d.telefone) + '</td><td>' + esc(d.forma) + '</td></tr>').join('');
 }
 $('busca').oninput = listar;
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-
 carregar();
 </script>
 </body>
