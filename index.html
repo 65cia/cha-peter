@@ -119,6 +119,32 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
 }
 </style>
 
+<style>
+.field-note{font-size:.76rem;color:#b9c5e8;line-height:1.5;margin:7px 0 0}
+.conditional{display:none;margin-top:12px;padding:13px;border:1px solid rgba(98,231,255,.22);border-radius:13px;background:rgba(5,12,43,.48)}
+.conditional.show{display:block}
+.quota-line{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;color:#eaf1ff;margin:7px 0 4px}
+.quota-track{height:6px;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden}
+.quota-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#62e7ff,#ffad68);transition:width .25s}
+.notice{font-size:.8rem;line-height:1.5;margin-top:9px;color:#ffe6a6}
+.pix-key{overflow-wrap:anywhere;padding:10px;background:rgba(0,0,0,.2);border-radius:9px;font-weight:600;color:#fff;margin:8px 0}
+.admin-tools{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+.admin-card{border:1px solid rgba(98,231,255,.22);background:rgba(4,11,40,.35);border-radius:13px;padding:13px}
+.admin-card h3{font:600 .83rem 'Orbitron',sans-serif;margin:0 0 9px;color:#62e7ff}
+.admin-card .btns{margin-top:10px}
+.admin-card button{min-height:38px}
+.admin-small{font-size:.75rem;color:#c1ccec;line-height:1.45}
+.admin-table button{padding:6px 8px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.1);color:white;font-size:.7rem;cursor:pointer;margin:2px;white-space:nowrap}
+.admin-table button.danger{background:rgba(180,45,55,.25);border-color:rgba(255,120,120,.3)}
+.status-pill{display:inline-block;border-radius:99px;padding:3px 7px;font-size:.68rem;background:rgba(255,205,120,.16);color:#ffe6a6}
+.status-pill.confirmada{background:rgba(70,210,160,.15);color:#8cf0c6}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.stat{background:rgba(255,255,255,.06);border-radius:10px;padding:9px;text-align:center}
+.stat b{display:block;font:600 .9rem 'Orbitron',sans-serif;color:#fff}
+.stat span{font-size:.67rem;color:#b9c5e8}
+@media(max-width:480px){.stats-grid{grid-template-columns:repeat(3,1fr)}.admin-table{min-width:760px}}
+</style>
+
 </head>
 <body>
 <header>
@@ -177,6 +203,22 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
       <input id="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999">
       <label>Como vai contribuir?</label>
       <select id="forma"><option value="Fraldas">Fraldas</option><option value="Pagamento">Pagamento (Pix)</option></select>
+      <div id="areaFralda" class="conditional show">
+        <label for="tamanho">Qual tamanho de fralda pretende levar?</label>
+        <select id="tamanho"><option value="">Selecione o tamanho</option><option value="P">P</option><option value="M">M</option><option value="G">G</option></select>
+        <div id="quotaInfo" class="field-note">Selecione um tamanho para consultar a disponibilidade.</div>
+        <div id="quotaAviso" class="notice"></div>
+      </div>
+      <div id="areaPix" class="conditional">
+        <label for="valorPix">Qual valor gostaria de contribuir?</label>
+        <input id="valorPix" type="text" inputmode="decimal" placeholder="Ex.: 50,00">
+        <p class="field-note">Qualquer contribuição será muito bem-vinda. Informe o valor que deseja contribuir.</p>
+        <div id="chavePixBox" class="conditional show">
+          <div class="field-note">Chave Pix para contribuição:</div>
+          <div id="chavePixTexto" class="pix-key">Chave Pix não cadastrada.</div>
+          <button type="button" class="s" id="copiarPix" style="width:100%">Copiar chave Pix</button>
+        </div>
+      </div>
       <div id="msg"></div>
       <div class="btns"><button class="s" id="cancelar">Cancelar</button><button class="p" id="confirmar">Reservar</button></div>
     </div>
@@ -197,9 +239,26 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
       <div class="btns"><button class="s" id="fecharAdmin1">Fechar</button><button class="p" id="entrarAdmin">Entrar</button></div>
     </div>
     <div id="painelAdmin" style="display:none">
-      <input id="busca" placeholder="Buscar nome, telefone ou número">
       <div id="resumo" class="resumo"></div>
-      <div class="tw"><table><thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th></tr></thead><tbody id="corpo"></tbody></table></div>
+      <div id="resumoTamanhos" class="stats-grid"></div>
+      <div class="admin-tools">
+        <div class="admin-card">
+          <h3>Configurar chave Pix</h3>
+          <input id="pixAdmin" placeholder="Digite a chave Pix">
+          <div class="btns"><button class="p" id="salvarPix">Salvar chave Pix</button></div>
+        </div>
+        <div class="admin-card">
+          <h3>Trocar senha da administração</h3>
+          <input id="senhaAtual" type="password" placeholder="Senha atual">
+          <input id="senhaNova" type="password" placeholder="Nova senha" style="margin-top:8px">
+          <input id="senhaNova2" type="password" placeholder="Repita a nova senha" style="margin-top:8px">
+          <div class="btns"><button class="p" id="trocarSenha">Alterar senha</button></div>
+          <div class="admin-small">Use uma senha com pelo menos 6 caracteres.</div>
+        </div>
+      </div>
+      <input id="busca" placeholder="Buscar nome, telefone ou número">
+      <div class="tw"><table class="admin-table"><thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th><th>Tamanho / Valor</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="corpo"></tbody></table></div>
+      <div id="msgAdminPainel" class="field-note"></div>
       <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
     </div>
   </div>
@@ -213,77 +272,76 @@ const BEBE = 'Peter';
 const DATA_EVENTO = '';   // ex.: '📅 20/01/2027 às 15h'
 const LOCAL_EVENTO = '';  // ex.: '📍 Salão de festas, Rua X, 123'
 // ========================
-
 const $ = id => document.getElementById(id);
-let ocupados = [], escolhido = null, dadosAdmin = [];
-$('nomeBebe').textContent = BEBE;
-$('info').innerHTML = [
-  DATA_EVENTO ? '<span class="info-item">' + esc(DATA_EVENTO) + '</span>' : '',
-  LOCAL_EVENTO ? '<span class="info-item">' + esc(LOCAL_EVENTO) + '</span>' : ''
-].filter(Boolean).join('');
-
-async function carregar() {
-  try { const j = await (await fetch(API_URL)).json(); ocupados = j.ocupados || []; }
-  catch (e) { $('grade').textContent = 'Erro ao carregar. Tente novamente.'; return; }
-  desenhar();
+let ocupados=[], escolhido=null, dadosAdmin=[], distribuicao={P:{meta:20,usadas:0,restantes:20,percentual:100},M:{meta:40,usadas:0,restantes:40,percentual:100},G:{meta:40,usadas:0,restantes:40,percentual:100}}, chavePix='', adminSenha='';
+$('nomeBebe').textContent=BEBE;
+$('info').innerHTML=[DATA_EVENTO?'<span class="info-item">'+esc(DATA_EVENTO)+'</span>':'',LOCAL_EVENTO?'<span class="info-item">'+esc(LOCAL_EVENTO)+'</span>':''].filter(Boolean).join('');
+function dinheiro(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function parseValor(v){return Number(String(v||'').trim().replace(/\./g,'').replace(',','.'));}
+async function getPublico(){const r=await fetch(API_URL);return await r.json();}
+async function carregar(){
+  try{const j=await getPublico();if(!j.ok)throw new Error(j.erro||'Falha');ocupados=(j.ocupados||[]).map(Number);distribuicao=j.distribuicao||distribuicao;chavePix=j.pixKey||'';}
+  catch(e){$('grade').textContent='Erro ao carregar. Tente novamente.';return;}
+  desenhar();atualizarQuota();
 }
-function desenhar() {
-  const g = $('grade'); g.innerHTML = '';
-  for (let i = 1; i <= TOTAL; i++) {
-    const b = document.createElement('button'), oc = ocupados.includes(i);
-    b.className = 'num c' + (i % 3) + (oc ? ' ocupado' : ''); b.textContent = i; b.setAttribute('aria-label', 'Número ' + i + (oc ? ', reservado' : ', disponível'));
-    if (!oc) b.onclick = () => abrirForm(i);
-    g.appendChild(b);
-  }
-  const livres = Math.max(0, TOTAL - ocupados.length);
-  $('contador').textContent = livres + ' de ' + TOTAL + ' números disponíveis';
-  $('progressFill').style.width = Math.min(100, (ocupados.length / TOTAL) * 100) + '%';
+function desenhar(){
+  const g=$('grade');g.innerHTML='';
+  for(let i=1;i<=TOTAL;i++){const b=document.createElement('button'),oc=ocupados.includes(i);b.className='num c'+(i%3)+(oc?' ocupado':'');b.textContent=i;b.setAttribute('aria-label','Número '+i+(oc?', reservado':', disponível'));if(!oc)b.onclick=()=>abrirForm(i);g.appendChild(b);}
+  const livres=Math.max(0,TOTAL-ocupados.length);$('contador').textContent=livres+' de '+TOTAL+' números disponíveis';$('progressFill').style.width=Math.min(100,(ocupados.length/TOTAL)*100)+'%';
 }
-function abrirForm(n) {
-  escolhido = n; $('numEscolhido').textContent = n; $('msg').textContent = '';
-  $('formArea').style.display = 'block'; $('okArea').style.display = 'none';
-  $('ovForm').classList.add('on');
+function abrirForm(n){escolhido=n;$('numEscolhido').textContent=n;$('msg').textContent='';$('nome').value='';$('telefone').value='';$('forma').value='Fraldas';$('tamanho').value='';$('valorPix').value='';$('areaFralda').classList.add('show');$('areaPix').classList.remove('show');$('chavePixTexto').textContent=chavePix||'A chave Pix ainda não foi cadastrada. Entre em contato com a organização.';$('formArea').style.display='block';$('okArea').style.display='none';$('ovForm').classList.add('on');atualizarQuota();}
+function fecharForm(){$('ovForm').classList.remove('on');}
+$('cancelar').onclick=fecharForm;$('fecharOk').onclick=fecharForm;
+$('forma').onchange=()=>{const pix=$('forma').value==='Pagamento';$('areaPix').classList.toggle('show',pix);$('areaFralda').classList.toggle('show',!pix);$('msg').textContent='';};
+function atualizarQuota(){
+  const t=$('tamanho').value;if(!t)return;
+  const d=distribuicao[t]||{meta:0,usadas:0,restantes:0,percentual:0};
+  $('quotaInfo').innerHTML='<div class="quota-line"><span>Tamanho '+t+' · '+d.usadas+'/'+d.meta+' reservadas</span><b>'+d.percentual+'% da cota restante</b></div><div class="quota-track"><div class="quota-fill" style="width:'+Math.max(0,Math.min(100,d.percentual))+'%"></div></div><div class="field-note">Ainda disponíveis: '+d.restantes+' reserva(s) do tamanho '+t+'.</div>';
+  const outros=['P','M','G'].filter(x=>x!==t&&(distribuicao[x]?.restantes||0)>0);
+  if(d.restantes<=0){$('quotaAviso').textContent=outros.length?'A quantidade prevista para o tamanho '+t+' já foi atingida. Ainda há disponibilidade nos tamanhos: '+outros.join(', ')+'. Escolha um deles para continuar.':'A quantidade prevista para todos os tamanhos já foi atingida.';}
+  else if(d.restantes<=2){$('quotaAviso').textContent='Atenção: restam apenas '+d.restantes+' reserva(s) na meta do tamanho '+t+'.';}
+  else $('quotaAviso').textContent='';
 }
-function fecharForm() { $('ovForm').classList.remove('on'); }
-$('cancelar').onclick = fecharForm; $('fecharOk').onclick = fecharForm;
-
-$('confirmar').onclick = async () => {
-  const nome = $('nome').value.trim(), telefone = $('telefone').value.trim();
-  if (nome.length < 3 || telefone.replace(/\D/g, '').length < 10) { $('msg').textContent = 'Preencha nome e telefone corretamente.'; return; }
-  $('confirmar').disabled = true; $('msg').textContent = 'Reservando...';
-  try {
-    const j = await (await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ numero: escolhido, nome, telefone, forma: $('forma').value }) })).json();
-    if (j.ok) {
-      $('okTxt').textContent = 'Número ' + escolhido + ' reservado, ' + nome.split(' ')[0] + '! Sua participação está confirmada. Obrigado por embarcar nessa missão com o ' + BEBE + ' 💙';
-      $('formArea').style.display = 'none'; $('okArea').style.display = 'block';
-      $('nome').value = ''; $('telefone').value = '';
-    } else $('msg').textContent = j.erro || 'Não foi possível reservar.';
-  } catch (e) { $('msg').textContent = 'Erro de conexão. Tente novamente.'; }
-  $('confirmar').disabled = false; carregar();
+$('tamanho').onchange=atualizarQuota;
+$('copiarPix').onclick=async()=>{if(!chavePix){$('msg').textContent='A organização ainda não cadastrou a chave Pix.';return;}try{await navigator.clipboard.writeText(chavePix);$('copiarPix').textContent='Chave copiada!';setTimeout(()=>$('copiarPix').textContent='Copiar chave Pix',1800);}catch(e){$('msg').textContent='Não foi possível copiar. Selecione e copie a chave manualmente.';}};
+$('confirmar').onclick=async()=>{
+  const nome=$('nome').value.trim(),telefone=$('telefone').value.trim(),forma=$('forma').value,tamanho=$('tamanho').value,valorPix=parseValor($('valorPix').value);
+  if(nome.length<3||telefone.replace(/\D/g,'').length<10){$('msg').textContent='Preencha nome e telefone corretamente.';return;}
+  if(forma==='Fraldas'&&!tamanho){$('msg').textContent='Selecione o tamanho da fralda.';return;}
+  if(forma==='Fraldas'&&(distribuicao[tamanho]?.restantes||0)<=0){atualizarQuota();$('msg').textContent=$('quotaAviso').textContent||'Esse tamanho não está mais disponível. Escolha outro.';return;}
+  if(forma==='Pagamento'&&(!Number.isFinite(valorPix)||valorPix<=0)){$('msg').textContent='Informe um valor válido para sua contribuição.';return;}
+  $('confirmar').disabled=true;$('msg').textContent='Reservando...';
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'reservar',numero:escolhido,nome,telefone,forma,tamanho:forma==='Fraldas'?tamanho:'',valor:forma==='Pagamento'?valorPix:''})});const j=await r.json();
+    if(j.ok){$('okTxt').textContent='Número '+escolhido+' reservado, '+nome.split(' ')[0]+'! Sua participação está registrada. Obrigado por embarcar nessa missão com o '+BEBE+' 💙';$('formArea').style.display='none';$('okArea').style.display='block';$('nome').value='';$('telefone').value='';await carregar();}
+    else{$('msg').textContent=j.erro||'Não foi possível reservar.';if(j.distribuicao){distribuicao=j.distribuicao;atualizarQuota();}}
+  }catch(e){$('msg').textContent='Erro de conexão. Tente novamente.';}
+  $('confirmar').disabled=false;
 };
-
-$('abrirAdmin').onclick = () => $('ovAdmin').classList.add('on');
-function fecharAdmin() { $('ovAdmin').classList.remove('on'); $('painelAdmin').style.display='none'; $('loginAdmin').style.display='block'; $('senha').value=''; }
-$('fecharAdmin1').onclick = fecharAdmin; $('fecharAdmin2').onclick = fecharAdmin;
-$('entrarAdmin').onclick = async () => {
-  $('msgAdmin').textContent = 'Verificando...';
-  try {
-    const j = await (await fetch(API_URL + '?acao=admin&senha=' + encodeURIComponent($('senha').value))).json();
-    if (!j.ok) { $('msgAdmin').textContent = j.erro; return; }
-    dadosAdmin = j.dados.sort((a, b) => a.numero - b.numero);
-    $('loginAdmin').style.display = 'none'; $('painelAdmin').style.display = 'block'; $('msgAdmin').textContent = ''; listar();
-  } catch (e) { $('msgAdmin').textContent = 'Erro de conexão.'; }
+$('abrirAdmin').onclick=()=>{$('ovAdmin').classList.add('on');};
+function fecharAdmin(){$('ovAdmin').classList.remove('on');$('painelAdmin').style.display='none';$('loginAdmin').style.display='block';$('senha').value='';adminSenha='';}
+$('fecharAdmin1').onclick=fecharAdmin;$('fecharAdmin2').onclick=fecharAdmin;
+$('entrarAdmin').onclick=async()=>{
+  $('msgAdmin').textContent='Verificando...';const senha=$('senha').value;
+  try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(senha));const j=await r.json();if(!j.ok){$('msgAdmin').textContent=j.erro;return;}adminSenha=senha;dadosAdmin=j.dados||[];$('pixAdmin').value=j.pixKey||'';$('loginAdmin').style.display='none';$('painelAdmin').style.display='block';$('msgAdmin').textContent='';listar();}
+  catch(e){$('msgAdmin').textContent='Erro de conexão.';}
 };
-function listar() {
-  const q = $('busca').value.toLowerCase();
-  const f = dadosAdmin.filter(d => (d.numero + ' ' + d.nome + ' ' + d.telefone).toLowerCase().includes(q));
-  const nF = dadosAdmin.filter(d => d.forma === 'Fraldas').length;
-  $('resumo').textContent = dadosAdmin.length + ' reservas · ' + nF + ' fraldas · ' + (dadosAdmin.length - nF) + ' pagamento';
-  $('corpo').innerHTML = f.map(d => '<tr><td>' + d.numero + '</td><td>' + esc(d.nome) + '</td><td>' + esc(d.telefone) + '</td><td>' + esc(d.forma) + '</td></tr>').join('');
+function listar(){
+  const q=$('busca').value.toLowerCase();const f=dadosAdmin.filter(d=>(d.numero+' '+d.nome+' '+d.telefone+' '+d.forma+' '+d.tamanho+' '+d.status).toLowerCase().includes(q));
+  const nF=dadosAdmin.filter(d=>d.forma==='Fraldas').length,nP=dadosAdmin.filter(d=>d.forma==='Pagamento').reduce((s,d)=>s+Number(d.valor||0),0);
+  $('resumo').textContent=dadosAdmin.length+' reservas · '+nF+' contribuições com fraldas · '+dinheiro(nP)+' em Pix';
+  const tamanhos=['P','M','G'].map(t=>({t,n:dadosAdmin.filter(d=>d.forma==='Fraldas'&&d.tamanho===t).length}));
+  $('resumoTamanhos').innerHTML=tamanhos.map(x=>'<div class="stat"><b>'+x.n+'</b><span>Fraldas '+x.t+'</span></div>').join('');
+  $('corpo').innerHTML=f.map(d=>{const status=d.status||'Confirmada';return '<tr><td>'+Number(d.numero)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.telefone)+'</td><td>'+esc(d.forma)+'</td><td>'+esc(d.forma==='Fraldas'?(d.tamanho||'—'):(d.valor?dinheiro(d.valor):'—'))+'</td><td><span class="status-pill '+(status==='Confirmada'?'confirmada':'')+'">'+esc(status)+'</span></td><td><button data-act="pendente" data-num="'+Number(d.numero)+'">Marcar pendente</button><button class="danger" data-act="remover" data-num="'+Number(d.numero)+'">Remover</button></td></tr>';}).join('');
 }
-$('busca').oninput = listar;
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+$('busca').oninput=listar;
+$('corpo').onclick=async ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const numero=Number(b.dataset.num),acao=b.dataset.act;let pergunta=acao==='remover'?'Remover a reserva do número '+numero+' e liberar esse número?':'Voltar a reserva do número '+numero+' para pendente?';if(!confirm(pergunta))return;await adminPost({acao:acao==='remover'?'remover':'status',numero,status:'Pendente'});};
+async function adminPost(payload){
+  $('msgAdminPainel').textContent='Salvando...';try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,senha:adminSenha})});const j=await r.json();if(!j.ok){$('msgAdminPainel').textContent=j.erro||'Não foi possível concluir.';return;}dadosAdmin=j.dados||dadosAdmin;if(j.pixKey!==undefined)$('pixAdmin').value=j.pixKey;listar();await carregar();$('msgAdminPainel').textContent=j.mensagem||'Alteração salva.';}catch(e){$('msgAdminPainel').textContent='Erro de conexão.';}
+}
+$('salvarPix').onclick=()=>adminPost({acao:'salvarPix',pixKey:$('pixAdmin').value.trim()});
+$('trocarSenha').onclick=async()=>{const atual=$('senhaAtual').value||adminSenha,nova=$('senhaNova').value,nova2=$('senhaNova2').value;if(nova.length<6){$('msgAdminPainel').textContent='A nova senha deve ter pelo menos 6 caracteres.';return;}if(nova!==nova2){$('msgAdminPainel').textContent='As duas novas senhas não são iguais.';return;}const old=adminSenha;const j=await postAdminRaw({acao:'trocarSenha',senha:adminSenha,senhaAtual:atual,novaSenha:nova});if(j&&j.ok){adminSenha=nova;$('senhaAtual').value='';$('senhaNova').value='';$('senhaNova2').value='';$('msgAdminPainel').textContent='Senha alterada com sucesso.';}else{adminSenha=old;$('msgAdminPainel').textContent=(j&&j.erro)||'Não foi possível alterar a senha.';}};
+async function postAdminRaw(payload){try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return await r.json();}catch(e){return {ok:false,erro:'Erro de conexão.'};}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 carregar();
 </script>
 </body>
