@@ -87,9 +87,8 @@ main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 145px}
 .sorteio-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:0 0 15px;padding:12px 18px;border:1px solid rgba(98,231,255,.42);border-radius:999px;background:linear-gradient(135deg,rgba(33,76,139,.85),rgba(34,37,105,.9));color:#eaf8ff;text-decoration:none;font-size:.86rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .num:hover{transform:translateY(-3px) scale(1.055);box-shadow:inset -5px -7px 12px rgba(0,0,0,.28),0 8px 20px rgba(0,0,0,.25),0 0 19px rgba(255,255,255,.38);filter:brightness(1.08)}
 .num:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.num.ocupado{background:radial-gradient(circle at 35% 28%,#3a426e,#171d43 70%);color:transparent;cursor:not-allowed;box-shadow:inset 0 4px 12px rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.18)}
+.num.ocupado{background:var(--rocket) center 46%/54% no-repeat,radial-gradient(circle at 35% 28%,#3a426e,#171d43 70%);color:transparent;font-size:0;cursor:not-allowed;box-shadow:inset 0 4px 12px rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.18)}
 .num.ocupado:hover{transform:none;filter:none}
-.num.ocupado:after{content:'🚀';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;opacity:.66}
 .legenda{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;font-size:.78rem;color:var(--muted);margin:17px 0 0}
 footer{text-align:center;padding:16px 16px 34px}
 footer a{display:inline-block;color:#aab8df;font-size:.76rem;cursor:pointer;text-decoration:none;border-bottom:1px dotted rgba(170,184,223,.5);padding:5px 2px}
@@ -160,6 +159,43 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
 @media(max-width:480px){.stats-grid{grid-template-columns:repeat(3,1fr)}.admin-table{min-width:760px}}
 </style>
 
+<style>
+:root{--rocket:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c3 2.5 4.5 6 4.5 10v4h-9v-4c0-4 1.5-7.5 4.5-10z' fill='%23f2f5ff'/%3E%3Ccircle cx='12' cy='9.5' r='1.9' fill='%2362e7ff'/%3E%3Cpath d='M7.5 12.5 4.5 16v3l3-1.5zM16.5 12.5l3 3.5v3l-3-1.5z' fill='%23ff914d'/%3E%3Cpath d='M10 17h4l-2 5z' fill='%23ffc15e'/%3E%3C/svg%3E")}
+.mini-rocket{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;background:var(--rocket) center/contain no-repeat}
+.box.admin{max-width:720px;padding:18px 14px}
+.box.admin #painelAdmin{display:none}
+.box.admin.logado{height:min(92vh,780px);height:min(92dvh,780px);overflow:hidden;display:flex;flex-direction:column}
+.box.admin.logado #loginAdmin{display:none}
+.box.admin.logado #painelAdmin{display:flex;flex:1;min-height:0;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.view.cfg{overflow-y:auto}
+.admin-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.admin-top h2{margin:0}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.08);color:#e8edff;font-size:.74rem;cursor:pointer}
+.box.admin .stats-grid{grid-template-columns:repeat(4,1fr);margin:0 0 10px}
+.box.admin .stat{padding:8px 4px}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.toolbar #busca{grid-column:1/-1;margin:0}
+.toolbar select,.toolbar input{padding:10px 11px;font-size:.84rem}
+.lista{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;border:1px solid rgba(180,198,255,.14);border-radius:12px;background:rgba(4,11,40,.3);-webkit-overflow-scrolling:touch}
+.linha{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid rgba(180,198,255,.12);transition:background .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.linha:last-child{border-bottom:0}
+.linha.segurando{background:rgba(255,100,100,.22);transition:background .6s linear}
+.l-num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 .78rem 'Orbitron',sans-serif;color:var(--cyan);background:rgba(98,231,255,.12)}
+.l-nome{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-tel{font-size:.7rem;color:var(--muted);margin-top:1px}
+.l-dir{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.l-det{font-size:.66rem;color:var(--muted);white-space:nowrap}
+.pill{min-width:82px;padding:7px 10px;border:0;border-radius:99px;font:600 .72rem 'Poppins',sans-serif;cursor:pointer;touch-action:manipulation}
+.pill.pend{background:rgba(255,205,120,.2);color:#ffe6a6}
+.pill.ok{background:rgba(70,210,160,.22);color:#8cf0c6}
+.vazio{padding:22px;text-align:center;color:var(--muted);font-size:.85rem}
+.admin-hint{font-size:.68rem;color:var(--muted);text-align:center;margin:8px 0 0}
+.admin-foot{margin-top:8px}
+.admin-foot .resumo{font-size:.73rem;margin:0 0 6px;line-height:1.5}
+.admin-foot .btns{margin-top:8px}
+</style>
 </head>
 <body>
 <header>
@@ -213,7 +249,7 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
       <button type="button" class="p" id="continuarSelecao">Continuar</button>
     </div>
   </section>
-  <div class="legenda"><span>🪐 Disponível</span><span>✨ Selecionado</span><span>🚀 Reservado</span></div>
+  <div class="legenda"><span>🪐 Disponível</span><span>✨ Selecionado</span><span><i class="mini-rocket"></i> Reservado</span></div>
 </main>
 
 <footer><a class="sorteio-link" href="sorteio.html">🎲 Ir para a página de sorteio</a><br><a id="abrirAdmin">Área da organização</a></footer>
@@ -249,7 +285,7 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
       <div class="btns"><button class="s" id="cancelar">Cancelar</button><button class="p" id="confirmar">Reservar</button></div>
     </div>
     <div id="okArea" class="ok" style="display:none">
-      <div class="big">🚀</div>
+      <div class="big"><i class="mini-rocket" style="width:1em;height:1em"></i></div>
       <h2>Tripulação confirmada!</h2>
       <p id="okTxt"></p>
       <div class="btns"><button class="p" id="fecharOk">Fechar</button></div>
@@ -258,36 +294,47 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
 </div>
 
 <div class="overlay" id="ovAdmin">
-  <div class="box" style="max-width:640px">
-    <h2>Central de comando · Reservas</h2>
+  <div class="box admin" id="boxAdmin">
     <div id="loginAdmin">
-      <label>Senha</label><input id="senha" type="password" autocomplete="current-password"><div id="msgAdmin"></div>
+      <h2>Central de comando</h2>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"><div id="msgAdmin"></div>
       <div class="btns"><button class="s" id="fecharAdmin1">Fechar</button><button class="p" id="entrarAdmin">Entrar</button></div>
     </div>
-    <div id="painelAdmin" style="display:none">
-      <div id="resumo" class="resumo"></div>
-      <div id="resumoTamanhos" class="stats-grid"></div>
-      <div class="admin-tools">
+    <div id="painelAdmin">
+      <section id="viewLista" class="view on">
+        <div class="admin-top"><h2>Reservas</h2><button type="button" class="icon-btn" id="abrirConfig">⚙️ Configurações</button></div>
+        <div id="resumoTamanhos" class="stats-grid"></div>
+        <div class="toolbar">
+          <input id="busca" placeholder="Buscar nome, telefone ou número">
+          <select id="filtroPagamento" aria-label="Mostrar"><option value="Todos">Mostrar: todos</option><option value="Pendente">Só pendentes</option><option value="Concluido">Só pagos / entregues</option></select>
+          <select id="ordem" aria-label="Ordenar"><option value="numero">Ordem: número</option><option value="nome">Ordem: nome (A–Z)</option><option value="pendentes">Pendentes primeiro</option><option value="concluidos">Pagos/entregues primeiro</option></select>
+        </div>
+        <div id="lista" class="lista"></div>
+        <div class="admin-hint">Toque na situação para alternar · segure uma reserva para remover</div>
+        <div class="admin-foot">
+          <div id="resumo" class="resumo"></div>
+          <div id="msgAdminPainel" class="field-note"></div>
+          <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
+        </div>
+      </section>
+      <section id="viewConfig" class="view cfg">
+        <div class="admin-top"><h2>Configurações</h2></div>
         <div class="admin-card">
-          <h3>Configurar chave Pix</h3>
+          <h3>Chave Pix</h3>
           <input id="pixAdmin" placeholder="Digite a chave Pix">
           <div class="btns"><button class="p" id="salvarPix">Salvar chave Pix</button></div>
         </div>
-        <div class="admin-card">
+        <div class="admin-card" style="margin-top:12px">
           <h3>Trocar senha da administração</h3>
           <input id="senhaAtual" type="password" placeholder="Senha atual">
           <input id="senhaNova" type="password" placeholder="Nova senha" style="margin-top:8px">
           <input id="senhaNova2" type="password" placeholder="Repita a nova senha" style="margin-top:8px">
           <div class="btns"><button class="p" id="trocarSenha">Alterar senha</button></div>
-          <div class="admin-small">Use uma senha com pelo menos 6 caracteres.</div>
+          <div class="admin-small" style="margin-top:8px">Use uma senha com pelo menos 6 caracteres.</div>
         </div>
-      </div>
-      <input id="busca" placeholder="Buscar nome, telefone ou número">
-      <label for="filtroPagamento" class="admin-small">Organizar por situação do pagamento</label>
-      <select id="filtroPagamento"><option value="Todos">Todos os pagamentos</option><option value="Pendente">Pendentes</option><option value="Pago">Pagos</option></select>
-      <div class="tw"><table class="admin-table"><thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th><th>Tamanho / Valor</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="corpo"></tbody></table></div>
-      <div id="msgAdminPainel" class="field-note"></div>
-      <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
+        <div id="msgConfig" class="field-note"></div>
+        <div class="btns"><button class="s" id="voltarLista">← Voltar às reservas</button></div>
+      </section>
     </div>
   </div>
 </div>
@@ -395,34 +442,110 @@ $('confirmar').onclick=async()=>{
   $('confirmar').disabled=false;
 };
 $('abrirAdmin').onclick=()=>{$('ovAdmin').classList.add('on');};
-function fecharAdmin(){$('ovAdmin').classList.remove('on');$('painelAdmin').style.display='none';$('loginAdmin').style.display='block';$('senha').value='';adminSenha='';}
+function mostrarView(v){$('viewLista').classList.toggle('on',v==='Lista');$('viewConfig').classList.toggle('on',v==='Config');}
+function fecharAdmin(){$('ovAdmin').classList.remove('on');$('boxAdmin').classList.remove('logado');$('senha').value='';adminSenha='';dadosAdmin=[];mostrarView('Lista');}
 $('fecharAdmin1').onclick=fecharAdmin;$('fecharAdmin2').onclick=fecharAdmin;
 async function entrarNaAdministracao(){
   $('msgAdmin').textContent='Verificando...';const senha=$('senha').value;
-  try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(senha));const j=await r.json();if(!j.ok){$('msgAdmin').textContent=j.erro;return;}adminSenha=senha;dadosAdmin=j.dados||[];$('pixAdmin').value=j.pixKey||'';$('loginAdmin').style.display='none';$('painelAdmin').style.display='block';$('msgAdmin').textContent='';listar();}
+  try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(senha));const j=await r.json();if(!j.ok){$('msgAdmin').textContent=j.erro;return;}adminSenha=senha;dadosAdmin=j.dados||[];$('pixAdmin').value=j.pixKey||'';$('boxAdmin').classList.add('logado');$('msgAdmin').textContent='';listar();}
   catch(e){$('msgAdmin').textContent='Erro de conexão.';}
 }
 $('entrarAdmin').onclick=entrarNaAdministracao;
 $('senha').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();entrarNaAdministracao();}});
+
+function concl(d){return (d.pagamento||'Pendente')!=='Pendente';}
+function quadrado(n,t){return '<div class="stat"><b>'+n+'</b><span>'+t+'</span></div>';}
 function listar(){
-  const q=$('busca').value.toLowerCase(),situacao=$('filtroPagamento').value;
-  const f=dadosAdmin.filter(d=>(d.numero+' '+d.nome+' '+d.telefone+' '+d.forma+' '+d.tamanho+' '+(d.pagamento||'Pendente')).toLowerCase().includes(q) && (situacao==='Todos'||(d.pagamento||'Pendente')===situacao));
-  f.sort((a,b)=>{const sa=(a.pagamento||'Pendente')==='Pago'?0:1,sb=(b.pagamento||'Pendente')==='Pago'?0:1;return sa-sb||Number(a.numero)-Number(b.numero);});
-  const nF=dadosAdmin.filter(d=>d.forma==='Fraldas').length,nP=dadosAdmin.filter(d=>d.forma==='Pagamento').reduce((s,d)=>s+Number(d.valor||0),0);
-  const pagos=dadosAdmin.filter(d=>d.pagamento==='Pago').length,pendentes=dadosAdmin.length-pagos;
-  $('resumo').textContent=dadosAdmin.length+' reservas · '+nF+' contribuições com fraldas · '+dinheiro(nP)+' em Pix · '+pagos+' pagos · '+pendentes+' pendentes';
-  const tamanhos=['P','M','G'].map(t=>({t,n:dadosAdmin.filter(d=>d.forma==='Fraldas'&&d.tamanho===t).length}));
-  $('resumoTamanhos').innerHTML=tamanhos.map(x=>'<div class="stat"><b>'+x.n+'</b><span>Fraldas '+x.t+'</span></div>').join('');
-  $('corpo').innerHTML=f.map(d=>{const pg=d.pagamento||'Pendente';return '<tr><td>'+Number(d.numero)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.telefone)+'</td><td>'+esc(d.forma)+'</td><td>'+esc(d.forma==='Fraldas'?(d.tamanho||'—'):(d.valor?dinheiro(d.valor):'—'))+'</td><td><span class="status-pill '+(pg==='Pago'?'confirmada':'')+'">'+esc(pg)+'</span></td><td><button data-act="pagamento" data-num="'+Number(d.numero)+'" data-next="'+(pg==='Pago'?'Pendente':'Pago')+'">Marcar como '+(pg==='Pago'?'pendente':'pago')+'</button><button class="danger" data-act="remover" data-num="'+Number(d.numero)+'">Remover</button></td></tr>';}).join('');
+  const q=$('busca').value.toLowerCase().trim(),sit=$('filtroPagamento').value,ord=$('ordem').value;
+  const f=dadosAdmin.filter(d=>{
+    const txt=(d.numero+' '+d.nome+' '+d.telefone+' '+d.forma+' '+d.tamanho+' '+(d.pagamento||'Pendente')).toLowerCase();
+    if(q&&!txt.includes(q))return false;
+    if(sit==='Pendente'&&concl(d))return false;
+    if(sit==='Concluido'&&!concl(d))return false;
+    return true;
+  });
+  f.sort((a,b)=>{
+    const n=Number(a.numero)-Number(b.numero);
+    if(ord==='nome')return String(a.nome).localeCompare(String(b.nome),'pt-BR')||n;
+    if(ord==='pendentes')return (concl(a)-concl(b))||n;
+    if(ord==='concluidos')return (concl(b)-concl(a))||n;
+    return n;
+  });
+  const fr=dadosAdmin.filter(d=>d.forma==='Fraldas'),px=dadosAdmin.filter(d=>d.forma==='Pagamento');
+  const totalPix=px.reduce((s,d)=>s+Number(d.valor||0),0);
+  const pagos=px.filter(concl).length,entregues=fr.filter(concl).length,pend=dadosAdmin.length-pagos-entregues;
+  $('resumoTamanhos').innerHTML=['P','M','G'].map(t=>quadrado(fr.filter(d=>d.tamanho===t).length,'Fraldas '+t)).join('')+quadrado(px.length,'Via Pix');
+  $('resumo').textContent=dadosAdmin.length+' reservas · '+fr.length+' com fraldas · '+dinheiro(totalPix)+' em Pix · '+pagos+' pagos · '+entregues+' entregues · '+pend+' pendentes';
+  $('lista').innerHTML=f.length?f.map(d=>{
+    const n=Number(d.numero),pg=d.pagamento||'Pendente',ok=pg!=='Pendente';
+    const det=d.forma==='Fraldas'?'Fralda · '+(d.tamanho||'—'):'Pix'+(d.valor?' · '+dinheiro(d.valor):'');
+    return '<div class="linha" data-num="'+n+'"><div class="l-num">'+n+'</div><div class="l-main"><div class="l-nome">'+esc(d.nome)+'</div><div class="l-tel">'+esc(d.telefone)+'</div></div><div class="l-dir"><button type="button" class="pill '+(ok?'ok':'pend')+'" data-num="'+n+'">'+esc(pg)+'</button><span class="l-det">'+esc(det)+'</span></div></div>';
+  }).join(''):'<div class="vazio">Nenhuma reserva encontrada.</div>';
 }
-$('busca').oninput=listar;$('filtroPagamento').onchange=listar;
-$('corpo').onclick=async ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const numero=Number(b.dataset.num),acao=b.dataset.act;if(acao==='remover'){if(!confirm('Remover a reserva do número '+numero+' e liberar esse número?'))return;await adminPost({acao:'remover',numero});}else{const pagamento=b.dataset.next;if(!confirm('Alterar o pagamento do número '+numero+' para '+pagamento+'?'))return;await adminPost({acao:'pagamento',numero,pagamento});}};
-async function adminPost(payload){
-  $('msgAdminPainel').textContent='Salvando...';try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,senha:adminSenha})});const j=await r.json();if(!j.ok){$('msgAdminPainel').textContent=j.erro||'Não foi possível concluir.';return;}dadosAdmin=j.dados||dadosAdmin;if(j.pixKey!==undefined)$('pixAdmin').value=j.pixKey;listar();await carregar();$('msgAdminPainel').textContent=j.mensagem||'Alteração salva.';}catch(e){$('msgAdminPainel').textContent='Erro de conexão.';}
-}
-$('salvarPix').onclick=()=>adminPost({acao:'salvarPix',pixKey:$('pixAdmin').value.trim()});
-$('trocarSenha').onclick=async()=>{const atual=$('senhaAtual').value||adminSenha,nova=$('senhaNova').value,nova2=$('senhaNova2').value;if(nova.length<6){$('msgAdminPainel').textContent='A nova senha deve ter pelo menos 6 caracteres.';return;}if(nova!==nova2){$('msgAdminPainel').textContent='As duas novas senhas não são iguais.';return;}const old=adminSenha;const j=await postAdminRaw({acao:'trocarSenha',senha:adminSenha,senhaAtual:atual,novaSenha:nova});if(j&&j.ok){adminSenha=nova;$('senhaAtual').value='';$('senhaNova').value='';$('senhaNova2').value='';$('msgAdminPainel').textContent='Senha alterada com sucesso.';}else{adminSenha=old;$('msgAdminPainel').textContent=(j&&j.erro)||'Não foi possível alterar a senha.';}};
+$('busca').oninput=listar;$('filtroPagamento').onchange=listar;$('ordem').onchange=listar;
+
 async function postAdminRaw(payload){try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return await r.json();}catch(e){return {ok:false,erro:'Erro de conexão.'};}}
+function msgPainel(t){$('msgAdminPainel').textContent=t||'';}
+async function recarregarAdmin(){try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(adminSenha));const j=await r.json();if(j.ok){dadosAdmin=j.dados||[];listar();}}catch(e){}}
+let fila=Promise.resolve();
+
+// Um toque na situação alterna Pendente <-> Pago (Pix) / Entregue (fraldas), sem confirmação.
+function alternar(num){
+  const d=dadosAdmin.find(x=>Number(x.numero)===num);if(!d)return;
+  const novo=concl(d)?'Pendente':(d.forma==='Fraldas'?'Entregue':'Pago');
+  d.pagamento=novo;listar();msgPainel('');
+  fila=fila.then(async()=>{
+    const j=await postAdminRaw({acao:'pagamento',numero:num,pagamento:novo,senha:adminSenha});
+    if(!j.ok){msgPainel((j.erro||'Não foi possível salvar.')+' Atualizando a lista...');await recarregarAdmin();}
+  });
+}
+function pedirRemocao(num){
+  const d=dadosAdmin.find(x=>Number(x.numero)===num);if(!d)return;
+  if(!confirm('Remover a reserva do número '+num+' ('+d.nome+') e liberar o número?'))return;
+  fila=fila.then(async()=>{
+    msgPainel('Removendo...');
+    const j=await postAdminRaw({acao:'remover',numero:num,senha:adminSenha});
+    if(j.ok){dadosAdmin=dadosAdmin.filter(x=>Number(x.numero)!==num);listar();msgPainel(j.mensagem||'Reserva removida.');carregar();}
+    else{msgPainel(j.erro||'Não foi possível remover.');await recarregarAdmin();}
+  });
+}
+
+// Toque curto na situação = alterna; toque longo na reserva = remover.
+(function(){
+  const lista=$('lista');let timer=null,disparou=false,x0=0,y0=0;
+  function limpar(){clearTimeout(timer);lista.querySelectorAll('.segurando').forEach(el=>el.classList.remove('segurando'));}
+  lista.addEventListener('pointerdown',e=>{
+    const row=e.target.closest('.linha');if(!row)return;
+    disparou=false;x0=e.clientX;y0=e.clientY;clearTimeout(timer);row.classList.add('segurando');
+    timer=setTimeout(()=>{disparou=true;if(navigator.vibrate)navigator.vibrate(30);pedirRemocao(Number(row.dataset.num));limpar();},650);
+  });
+  lista.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)limpar();});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>lista.addEventListener(t,limpar));
+  lista.addEventListener('scroll',limpar);
+  lista.addEventListener('contextmenu',e=>e.preventDefault());
+  lista.addEventListener('click',e=>{
+    if(disparou){disparou=false;return;}
+    const p=e.target.closest('.pill');if(p)alternar(Number(p.dataset.num));
+  });
+})();
+
+// Configurações
+$('abrirConfig').onclick=()=>{$('msgConfig').textContent='';mostrarView('Config');};
+$('voltarLista').onclick=()=>mostrarView('Lista');
+$('salvarPix').onclick=async()=>{
+  $('msgConfig').textContent='Salvando...';
+  const j=await postAdminRaw({acao:'salvarPix',pixKey:$('pixAdmin').value.trim(),senha:adminSenha});
+  if(j.ok){chavePix=j.pixKey||'';$('msgConfig').textContent='Chave Pix salva.';}else $('msgConfig').textContent=j.erro||'Não foi possível salvar.';
+};
+$('trocarSenha').onclick=async()=>{
+  const atual=$('senhaAtual').value||adminSenha,nova=$('senhaNova').value,nova2=$('senhaNova2').value;
+  if(nova.length<6){$('msgConfig').textContent='A nova senha deve ter pelo menos 6 caracteres.';return;}
+  if(nova!==nova2){$('msgConfig').textContent='As duas novas senhas não são iguais.';return;}
+  $('msgConfig').textContent='Salvando...';
+  const j=await postAdminRaw({acao:'trocarSenha',senha:adminSenha,senhaAtual:atual,novaSenha:nova});
+  if(j&&j.ok){adminSenha=nova;$('senhaAtual').value='';$('senhaNova').value='';$('senhaNova2').value='';$('msgConfig').textContent='Senha alterada com sucesso.';}
+  else $('msgConfig').textContent=(j&&j.erro)||'Não foi possível alterar a senha.';
+};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 carregar();
 </script>
