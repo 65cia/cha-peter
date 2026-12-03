@@ -73,6 +73,14 @@ main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 34px}
 .num.c0{background:radial-gradient(circle at 32% 25%,#a2f2ff,#329ddc 58%,#174b9c)}
 .num.c1{background:radial-gradient(circle at 32% 25%,#e0c7ff,#8b66e5 58%,#442b9b)}
 .num.c2{background:radial-gradient(circle at 32% 25%,#ffd7a1,#f1843b 58%,#a84418)}
+
+.num.selecionado{border:3px solid #fff;background:radial-gradient(circle at 32% 25%,#fff2b7,#ffad4f 55%,#b95b23);color:#251332;transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,230,166,.22),0 0 22px rgba(255,178,82,.62)}
+.selection-box{margin:17px 0 5px;padding:15px;border:1px solid rgba(255,190,104,.45);border-radius:17px;background:linear-gradient(135deg,rgba(67,48,103,.94),rgba(20,29,76,.96));box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.selection-info{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.selection-info strong{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:.85rem}
+#listaSelecionados{font-size:.78rem;color:#d7e2ff;line-height:1.5;overflow-wrap:anywhere}
+.selection-actions{display:flex;gap:9px}
+.selection-actions button{min-height:42px}
 .num:hover{transform:translateY(-3px) scale(1.055);box-shadow:inset -5px -7px 12px rgba(0,0,0,.28),0 8px 20px rgba(0,0,0,.25),0 0 19px rgba(255,255,255,.38);filter:brightness(1.08)}
 .num:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .num.ocupado{background:radial-gradient(circle at 35% 28%,#3a426e,#171d43 70%);color:transparent;cursor:not-allowed;box-shadow:inset 0 4px 12px rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.18)}
@@ -116,6 +124,8 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
  .num{font-size:.88rem}
  .box{padding:21px 18px;border-radius:19px}
  .btns{gap:8px}
+ .selection-box{padding:13px}
+ .selection-actions button{font-size:.7rem}
 }
 </style>
 
@@ -188,7 +198,17 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
   </section>
   <div class="grid-title"><strong>ESCOLHA SEU PLANETA</strong><span>Toque em um número livre</span></div>
   <div id="grade">Carregando...</div>
-  <div class="legenda"><span>🪐 Disponível</span><span>🚀 Reservado</span></div>
+  <section id="selecaoBox" class="selection-box" style="display:none" aria-live="polite">
+    <div class="selection-info">
+      <strong id="qtdSelecionados">0 números selecionados</strong>
+      <span id="listaSelecionados"></span>
+    </div>
+    <div class="selection-actions">
+      <button type="button" class="s" id="limparSelecao">Limpar</button>
+      <button type="button" class="p" id="continuarSelecao">Continuar</button>
+    </div>
+  </section>
+  <div class="legenda"><span>🪐 Disponível</span><span>✨ Selecionado</span><span>🚀 Reservado</span></div>
 </main>
 
 <footer><a id="abrirAdmin">Área da organização</a></footer>
@@ -196,7 +216,8 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
 <div class="overlay" id="ovForm">
   <div class="box">
     <div id="formArea">
-      <h2>Seu planeta escolhido: <span id="numEscolhido"></span></h2>
+      <h2>Seus planetas escolhidos: <span id="numEscolhido"></span></h2>
+      <p class="field-note" id="resumoSelecao"></p>
       <label>Nome completo</label>
       <input id="nome" autocomplete="name">
       <label>Telefone (WhatsApp)</label>
@@ -273,7 +294,7 @@ const DATA_EVENTO = '';   // ex.: '📅 20/01/2027 às 15h'
 const LOCAL_EVENTO = '';  // ex.: '📍 Salão de festas, Rua X, 123'
 // ========================
 const $ = id => document.getElementById(id);
-let ocupados=[], escolhido=null, dadosAdmin=[], distribuicao={P:{meta:20,usadas:0,restantes:20,percentual:100},M:{meta:40,usadas:0,restantes:40,percentual:100},G:{meta:40,usadas:0,restantes:40,percentual:100}}, chavePix='', adminSenha='';
+let ocupados=[], escolhidos=[], dadosAdmin=[], distribuicao={P:{meta:20,usadas:0,restantes:20,percentual:100},M:{meta:40,usadas:0,restantes:40,percentual:100},G:{meta:40,usadas:0,restantes:40,percentual:100}}, chavePix='', adminSenha='';
 $('nomeBebe').textContent=BEBE;
 $('info').innerHTML=[DATA_EVENTO?'<span class="info-item">'+esc(DATA_EVENTO)+'</span>':'',LOCAL_EVENTO?'<span class="info-item">'+esc(LOCAL_EVENTO)+'</span>':''].filter(Boolean).join('');
 function dinheiro(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
@@ -286,19 +307,57 @@ async function carregar(){
 }
 function desenhar(){
   const g=$('grade');g.innerHTML='';
-  for(let i=1;i<=TOTAL;i++){const b=document.createElement('button'),oc=ocupados.includes(i);b.className='num c'+(i%3)+(oc?' ocupado':'');b.textContent=i;b.setAttribute('aria-label','Número '+i+(oc?', reservado':', disponível'));if(!oc)b.onclick=()=>abrirForm(i);g.appendChild(b);}
-  const livres=Math.max(0,TOTAL-ocupados.length);$('contador').textContent=livres+' de '+TOTAL+' números disponíveis';$('progressFill').style.width=Math.min(100,(ocupados.length/TOTAL)*100)+'%';
+  for(let i=1;i<=TOTAL;i++){
+    const b=document.createElement('button'),oc=ocupados.includes(i),sel=escolhidos.includes(i);
+    b.className='num c'+(i%3)+(oc?' ocupado':'')+(sel?' selecionado':'');
+    b.textContent=i;
+    b.setAttribute('aria-label','Número '+i+(oc?', reservado':sel?', selecionado':' disponível'));
+    b.setAttribute('aria-pressed',sel?'true':'false');
+    if(!oc)b.onclick=()=>alternarNumero(i);
+    g.appendChild(b);
+  }
+  const livres=Math.max(0,TOTAL-ocupados.length);
+  $('contador').textContent=livres+' de '+TOTAL+' números disponíveis';
+  $('progressFill').style.width=Math.min(100,(ocupados.length/TOTAL)*100)+'%';
+  atualizarSelecao();
 }
-function abrirForm(n){escolhido=n;$('numEscolhido').textContent=n;$('msg').textContent='';$('nome').value='';$('telefone').value='';$('forma').value='Fraldas';$('tamanho').value='';$('valorPix').value='';$('areaFralda').classList.add('show');$('areaPix').classList.remove('show');$('chavePixTexto').textContent=chavePix||'A chave Pix ainda não foi cadastrada. Entre em contato com a organização.';$('formArea').style.display='block';$('okArea').style.display='none';$('ovForm').classList.add('on');atualizarQuota();}
+function alternarNumero(n){
+  if(ocupados.includes(n))return;
+  if(escolhidos.includes(n))escolhidos=escolhidos.filter(x=>x!==n);
+  else escolhidos.push(n);
+  escolhidos.sort((a,b)=>a-b);
+  desenhar();
+}
+function atualizarSelecao(){
+  const box=$('selecaoBox');
+  box.style.display=escolhidos.length?'block':'none';
+  $('qtdSelecionados').textContent=escolhidos.length+' '+(escolhidos.length===1?'número selecionado':'números selecionados');
+  $('listaSelecionados').textContent=escolhidos.length?'Números: '+escolhidos.join(', '):'';
+  $('continuarSelecao').textContent='Continuar com '+escolhidos.length+' '+(escolhidos.length===1?'número':'números');
+}
+$('limparSelecao').onclick=()=>{escolhidos=[];desenhar();};
+$('continuarSelecao').onclick=()=>{if(escolhidos.length)abrirForm(escolhidos.slice());};
+function abrirForm(lista){
+  escolhidos=Array.isArray(lista)?lista.slice():[lista];
+  $('numEscolhido').textContent=escolhidos.join(', ');
+  $('resumoSelecao').textContent=escolhidos.length+' '+(escolhidos.length===1?'número será reservado':'números serão reservados')+' com um único cadastro.';
+  $('msg').textContent='';$('nome').value='';$('telefone').value='';
+  $('forma').value='Fraldas';$('tamanho').value='';$('valorPix').value='';
+  $('areaFralda').classList.add('show');$('areaPix').classList.remove('show');
+  $('chavePixTexto').textContent=chavePix||'A chave Pix ainda não foi cadastrada. Entre em contato com a organização.';
+  $('formArea').style.display='block';$('okArea').style.display='none';
+  $('ovForm').classList.add('on');atualizarQuota();
+}
 function fecharForm(){$('ovForm').classList.remove('on');}
 $('cancelar').onclick=fecharForm;$('fecharOk').onclick=fecharForm;
 $('forma').onchange=()=>{const pix=$('forma').value==='Pagamento';$('areaPix').classList.toggle('show',pix);$('areaFralda').classList.toggle('show',!pix);$('msg').textContent='';};
 function atualizarQuota(){
   const t=$('tamanho').value;if(!t)return;
   const d=distribuicao[t]||{meta:0,usadas:0,restantes:0,percentual:0};
-  $('quotaInfo').innerHTML='<div class="quota-line"><span>Tamanho '+t+' · '+d.usadas+'/'+d.meta+' reservadas</span><b>'+d.percentual+'% da cota restante</b></div><div class="quota-track"><div class="quota-fill" style="width:'+Math.max(0,Math.min(100,d.percentual))+'%"></div></div><div class="field-note">Ainda disponíveis: '+d.restantes+' reserva(s) do tamanho '+t+'.</div>';
+  const quantidade=escolhidos.length||1;
+  $('quotaInfo').innerHTML='<div class="quota-line"><span>Tamanho '+t+' · '+d.usadas+'/'+d.meta+' reservadas</span><b>'+d.percentual+'% da cota restante</b></div><div class="quota-track"><div class="quota-fill" style="width:'+Math.max(0,Math.min(100,d.percentual))+'%"></div></div><div class="field-note">Ainda disponíveis: '+d.restantes+' reserva(s) do tamanho '+t+'. Você selecionou '+quantidade+' número(s).</div>';
   const outros=['P','M','G'].filter(x=>x!==t&&(distribuicao[x]?.restantes||0)>0);
-  if(d.restantes<=0){$('quotaAviso').textContent=outros.length?'A quantidade prevista para o tamanho '+t+' já foi atingida. Ainda há disponibilidade nos tamanhos: '+outros.join(', ')+'. Escolha um deles para continuar.':'A quantidade prevista para todos os tamanhos já foi atingida.';}
+  if(d.restantes<quantidade){$('quotaAviso').textContent=outros.length?'Não há quantidade suficiente da meta para '+quantidade+' número(s) no tamanho '+t+'. Ainda há disponibilidade nos tamanhos: '+outros.map(x=>x+' ('+distribuicao[x].restantes+')').join(', ')+'. Reduza a quantidade ou escolha outro tamanho.':'A quantidade disponível para o tamanho '+t+' é insuficiente, e as metas dos outros tamanhos já foram atingidas.';}
   else if(d.restantes<=2){$('quotaAviso').textContent='Atenção: restam apenas '+d.restantes+' reserva(s) na meta do tamanho '+t+'.';}
   else $('quotaAviso').textContent='';
 }
@@ -306,14 +365,25 @@ $('tamanho').onchange=atualizarQuota;
 $('copiarPix').onclick=async()=>{if(!chavePix){$('msg').textContent='A organização ainda não cadastrou a chave Pix.';return;}try{await navigator.clipboard.writeText(chavePix);$('copiarPix').textContent='Chave copiada!';setTimeout(()=>$('copiarPix').textContent='Copiar chave Pix',1800);}catch(e){$('msg').textContent='Não foi possível copiar. Selecione e copie a chave manualmente.';}};
 $('confirmar').onclick=async()=>{
   const nome=$('nome').value.trim(),telefone=$('telefone').value.trim(),forma=$('forma').value,tamanho=$('tamanho').value,valorPix=parseValor($('valorPix').value);
+  if(!escolhidos.length){$('msg').textContent='Selecione pelo menos um número.';return;}
   if(nome.length<3||telefone.replace(/\D/g,'').length<10){$('msg').textContent='Preencha nome e telefone corretamente.';return;}
   if(forma==='Fraldas'&&!tamanho){$('msg').textContent='Selecione o tamanho da fralda.';return;}
-  if(forma==='Fraldas'&&(distribuicao[tamanho]?.restantes||0)<=0){atualizarQuota();$('msg').textContent=$('quotaAviso').textContent||'Esse tamanho não está mais disponível. Escolha outro.';return;}
+  if(forma==='Fraldas'&&(distribuicao[tamanho]?.restantes||0)<escolhidos.length){atualizarQuota();$('msg').textContent=$('quotaAviso').textContent||'Não há quantidade suficiente desse tamanho. Escolha outro.';return;}
   if(forma==='Pagamento'&&(!Number.isFinite(valorPix)||valorPix<=0)){$('msg').textContent='Informe um valor válido para sua contribuição.';return;}
-  $('confirmar').disabled=true;$('msg').textContent='Reservando...';
-  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'reservar',numero:escolhido,nome,telefone,forma,tamanho:forma==='Fraldas'?tamanho:'',valor:forma==='Pagamento'?valorPix:''})});const j=await r.json();
-    if(j.ok){$('okTxt').textContent='Número '+escolhido+' reservado, '+nome.split(' ')[0]+'! Sua participação está registrada. Obrigado por embarcar nessa missão com o '+BEBE+' 💙';$('formArea').style.display='none';$('okArea').style.display='block';$('nome').value='';$('telefone').value='';await carregar();}
-    else{$('msg').textContent=j.erro||'Não foi possível reservar.';if(j.distribuicao){distribuicao=j.distribuicao;atualizarQuota();}}
+  $('confirmar').disabled=true;$('msg').textContent='Reservando '+escolhidos.length+' número(s)...';
+  try{
+    const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'reservarLote',numeros:escolhidos,nome,telefone,forma,tamanho:forma==='Fraldas'?tamanho:'',valor:forma==='Pagamento'?valorPix:''})});
+    const j=await r.json();
+    if(j.ok){
+      const lista=escolhidos.join(', ');
+      $('okTxt').textContent=(escolhidos.length===1?'Número ':'Números ')+lista+' reservado(s) para '+nome.split(' ')[0]+'! Sua participação está registrada. Obrigado por embarcar nessa missão com o '+BEBE+' 💙';
+      $('formArea').style.display='none';$('okArea').style.display='block';$('nome').value='';$('telefone').value='';
+      escolhidos=[];await carregar();
+    }else{
+      $('msg').textContent=j.erro||'Não foi possível reservar.';
+      if(j.distribuicao){distribuicao=j.distribuicao;atualizarQuota();}
+      if(j.ocupados){ocupados=j.ocupados.map(Number);escolhidos=escolhidos.filter(n=>!ocupados.includes(n));desenhar();}
+    }
   }catch(e){$('msg').textContent='Erro de conexão. Tente novamente.';}
   $('confirmar').disabled=false;
 };
