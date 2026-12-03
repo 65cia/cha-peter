@@ -55,7 +55,7 @@ h1 span{color:var(--orange);text-shadow:0 0 20px rgba(255,145,77,.45)}
 .info{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:18px auto 0;max-width:600px;color:var(--gold);font-size:.86rem}
 .info:empty{display:none}
 .info-item{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(255,230,166,.22);background:rgba(9,15,48,.52);border-radius:999px}
-main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 34px}
+main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 145px}
 .passo{position:relative;background:linear-gradient(135deg,rgba(30,48,112,.76),rgba(15,24,67,.82));border:1px solid var(--line);border-radius:18px;padding:17px 18px;margin-bottom:20px;box-shadow:0 12px 35px rgba(0,0,0,.16);backdrop-filter:blur(8px);font-size:.91rem;line-height:1.65;color:#e7edff}
 .passo:before{content:"✦";position:absolute;right:16px;top:12px;color:rgba(98,231,255,.38);font-size:1.25rem}
 .passo b{color:var(--cyan)}
@@ -73,14 +73,18 @@ main{width:min(100% - 28px,720px);margin:0 auto;padding:24px 0 34px}
 .num.c0{background:radial-gradient(circle at 32% 25%,#a2f2ff,#329ddc 58%,#174b9c)}
 .num.c1{background:radial-gradient(circle at 32% 25%,#e0c7ff,#8b66e5 58%,#442b9b)}
 .num.c2{background:radial-gradient(circle at 32% 25%,#ffd7a1,#f1843b 58%,#a84418)}
+.num:not(.ocupado)::before{content:"";position:absolute;left:-8%;top:27%;width:116%;height:43%;border:2px solid rgba(226,246,255,.55);border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 5px rgba(255,255,255,.2);pointer-events:none}
+.num:not(.ocupado)::after{content:"";position:absolute;width:7px;height:5px;left:27%;top:62%;border-radius:50%;background:rgba(20,35,90,.23);box-shadow:12px -24px 0 -1px rgba(255,255,255,.18);pointer-events:none}
+.num.selecionado::before{border-color:rgba(255,255,255,.9)}
 
 .num.selecionado{border:3px solid #fff;background:radial-gradient(circle at 32% 25%,#fff2b7,#ffad4f 55%,#b95b23);color:#251332;transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,230,166,.22),0 0 22px rgba(255,178,82,.62)}
-.selection-box{margin:17px 0 5px;padding:15px;border:1px solid rgba(255,190,104,.45);border-radius:17px;background:linear-gradient(135deg,rgba(67,48,103,.94),rgba(20,29,76,.96));box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.selection-box{position:fixed;z-index:9;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,calc(100% - 24px));margin:0;padding:15px;border:1px solid rgba(255,190,104,.45);border-radius:17px;background:linear-gradient(135deg,rgba(67,48,103,.94),rgba(20,29,76,.96));box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .selection-info{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .selection-info strong{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:.85rem}
 #listaSelecionados{font-size:.78rem;color:#d7e2ff;line-height:1.5;overflow-wrap:anywhere}
 .selection-actions{display:flex;gap:9px}
 .selection-actions button{min-height:42px}
+.sorteio-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:0 0 15px;padding:12px 18px;border:1px solid rgba(98,231,255,.42);border-radius:999px;background:linear-gradient(135deg,rgba(33,76,139,.85),rgba(34,37,105,.9));color:#eaf8ff;text-decoration:none;font-size:.86rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .num:hover{transform:translateY(-3px) scale(1.055);box-shadow:inset -5px -7px 12px rgba(0,0,0,.28),0 8px 20px rgba(0,0,0,.25),0 0 19px rgba(255,255,255,.38);filter:brightness(1.08)}
 .num:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .num.ocupado{background:radial-gradient(circle at 35% 28%,#3a426e,#171d43 70%);color:transparent;cursor:not-allowed;box-shadow:inset 0 4px 12px rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.18)}
@@ -125,6 +129,7 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
  .box{padding:21px 18px;border-radius:19px}
  .btns{gap:8px}
  .selection-box{padding:13px}
+ main{padding-bottom:155px}
  .selection-actions button{font-size:.7rem}
 }
 </style>
@@ -211,7 +216,7 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
   <div class="legenda"><span>🪐 Disponível</span><span>✨ Selecionado</span><span>🚀 Reservado</span></div>
 </main>
 
-<footer><a id="abrirAdmin">Área da organização</a></footer>
+<footer><a class="sorteio-link" href="sorteio.html">🎲 Ir para a página de sorteio</a><br><a id="abrirAdmin">Área da organização</a></footer>
 
 <div class="overlay" id="ovForm">
   <div class="box">
@@ -256,7 +261,7 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
   <div class="box" style="max-width:640px">
     <h2>Central de comando · Reservas</h2>
     <div id="loginAdmin">
-      <label>Senha</label><input id="senha" type="password"><div id="msgAdmin"></div>
+      <label>Senha</label><input id="senha" type="password" autocomplete="current-password"><div id="msgAdmin"></div>
       <div class="btns"><button class="s" id="fecharAdmin1">Fechar</button><button class="p" id="entrarAdmin">Entrar</button></div>
     </div>
     <div id="painelAdmin" style="display:none">
@@ -278,6 +283,8 @@ th,td{text-align:left;padding:9px 7px;border-bottom:1px solid rgba(180,198,255,.
         </div>
       </div>
       <input id="busca" placeholder="Buscar nome, telefone ou número">
+      <label for="filtroPagamento" class="admin-small">Organizar por situação do pagamento</label>
+      <select id="filtroPagamento"><option value="Todos">Todos os pagamentos</option><option value="Pendente">Pendentes</option><option value="Pago">Pagos</option></select>
       <div class="tw"><table class="admin-table"><thead><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Forma</th><th>Tamanho / Valor</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="corpo"></tbody></table></div>
       <div id="msgAdminPainel" class="field-note"></div>
       <div class="btns"><button class="s" id="fecharAdmin2">Fechar</button></div>
@@ -390,21 +397,26 @@ $('confirmar').onclick=async()=>{
 $('abrirAdmin').onclick=()=>{$('ovAdmin').classList.add('on');};
 function fecharAdmin(){$('ovAdmin').classList.remove('on');$('painelAdmin').style.display='none';$('loginAdmin').style.display='block';$('senha').value='';adminSenha='';}
 $('fecharAdmin1').onclick=fecharAdmin;$('fecharAdmin2').onclick=fecharAdmin;
-$('entrarAdmin').onclick=async()=>{
+async function entrarNaAdministracao(){
   $('msgAdmin').textContent='Verificando...';const senha=$('senha').value;
   try{const r=await fetch(API_URL+'?acao=admin&senha='+encodeURIComponent(senha));const j=await r.json();if(!j.ok){$('msgAdmin').textContent=j.erro;return;}adminSenha=senha;dadosAdmin=j.dados||[];$('pixAdmin').value=j.pixKey||'';$('loginAdmin').style.display='none';$('painelAdmin').style.display='block';$('msgAdmin').textContent='';listar();}
   catch(e){$('msgAdmin').textContent='Erro de conexão.';}
-};
+}
+$('entrarAdmin').onclick=entrarNaAdministracao;
+$('senha').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();entrarNaAdministracao();}});
 function listar(){
-  const q=$('busca').value.toLowerCase();const f=dadosAdmin.filter(d=>(d.numero+' '+d.nome+' '+d.telefone+' '+d.forma+' '+d.tamanho+' '+d.status).toLowerCase().includes(q));
+  const q=$('busca').value.toLowerCase(),situacao=$('filtroPagamento').value;
+  const f=dadosAdmin.filter(d=>(d.numero+' '+d.nome+' '+d.telefone+' '+d.forma+' '+d.tamanho+' '+(d.pagamento||'Pendente')).toLowerCase().includes(q) && (situacao==='Todos'||(d.pagamento||'Pendente')===situacao));
+  f.sort((a,b)=>{const sa=(a.pagamento||'Pendente')==='Pago'?0:1,sb=(b.pagamento||'Pendente')==='Pago'?0:1;return sa-sb||Number(a.numero)-Number(b.numero);});
   const nF=dadosAdmin.filter(d=>d.forma==='Fraldas').length,nP=dadosAdmin.filter(d=>d.forma==='Pagamento').reduce((s,d)=>s+Number(d.valor||0),0);
-  $('resumo').textContent=dadosAdmin.length+' reservas · '+nF+' contribuições com fraldas · '+dinheiro(nP)+' em Pix';
+  const pagos=dadosAdmin.filter(d=>d.pagamento==='Pago').length,pendentes=dadosAdmin.length-pagos;
+  $('resumo').textContent=dadosAdmin.length+' reservas · '+nF+' contribuições com fraldas · '+dinheiro(nP)+' em Pix · '+pagos+' pagos · '+pendentes+' pendentes';
   const tamanhos=['P','M','G'].map(t=>({t,n:dadosAdmin.filter(d=>d.forma==='Fraldas'&&d.tamanho===t).length}));
   $('resumoTamanhos').innerHTML=tamanhos.map(x=>'<div class="stat"><b>'+x.n+'</b><span>Fraldas '+x.t+'</span></div>').join('');
-  $('corpo').innerHTML=f.map(d=>{const status=d.status||'Confirmada';return '<tr><td>'+Number(d.numero)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.telefone)+'</td><td>'+esc(d.forma)+'</td><td>'+esc(d.forma==='Fraldas'?(d.tamanho||'—'):(d.valor?dinheiro(d.valor):'—'))+'</td><td><span class="status-pill '+(status==='Confirmada'?'confirmada':'')+'">'+esc(status)+'</span></td><td><button data-act="pendente" data-num="'+Number(d.numero)+'">Marcar pendente</button><button class="danger" data-act="remover" data-num="'+Number(d.numero)+'">Remover</button></td></tr>';}).join('');
+  $('corpo').innerHTML=f.map(d=>{const pg=d.pagamento||'Pendente';return '<tr><td>'+Number(d.numero)+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.telefone)+'</td><td>'+esc(d.forma)+'</td><td>'+esc(d.forma==='Fraldas'?(d.tamanho||'—'):(d.valor?dinheiro(d.valor):'—'))+'</td><td><span class="status-pill '+(pg==='Pago'?'confirmada':'')+'">'+esc(pg)+'</span></td><td><button data-act="pagamento" data-num="'+Number(d.numero)+'" data-next="'+(pg==='Pago'?'Pendente':'Pago')+'">Marcar como '+(pg==='Pago'?'pendente':'pago')+'</button><button class="danger" data-act="remover" data-num="'+Number(d.numero)+'">Remover</button></td></tr>';}).join('');
 }
-$('busca').oninput=listar;
-$('corpo').onclick=async ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const numero=Number(b.dataset.num),acao=b.dataset.act;let pergunta=acao==='remover'?'Remover a reserva do número '+numero+' e liberar esse número?':'Voltar a reserva do número '+numero+' para pendente?';if(!confirm(pergunta))return;await adminPost({acao:acao==='remover'?'remover':'status',numero,status:'Pendente'});};
+$('busca').oninput=listar;$('filtroPagamento').onchange=listar;
+$('corpo').onclick=async ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const numero=Number(b.dataset.num),acao=b.dataset.act;if(acao==='remover'){if(!confirm('Remover a reserva do número '+numero+' e liberar esse número?'))return;await adminPost({acao:'remover',numero});}else{const pagamento=b.dataset.next;if(!confirm('Alterar o pagamento do número '+numero+' para '+pagamento+'?'))return;await adminPost({acao:'pagamento',numero,pagamento});}};
 async function adminPost(payload){
   $('msgAdminPainel').textContent='Salvando...';try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,senha:adminSenha})});const j=await r.json();if(!j.ok){$('msgAdminPainel').textContent=j.erro||'Não foi possível concluir.';return;}dadosAdmin=j.dados||dadosAdmin;if(j.pixKey!==undefined)$('pixAdmin').value=j.pixKey;listar();await carregar();$('msgAdminPainel').textContent=j.mensagem||'Alteração salva.';}catch(e){$('msgAdminPainel').textContent='Erro de conexão.';}
 }
