@@ -1,12 +1,217 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sorteio · Chá de Fralda do Peter</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteio · Chá de Fralda do Peter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:ital,wght@0,400;0,600;1,600;1,800&display=swap" rel="stylesheet">
 <style>
-:root{--cyan:#62e7ff;--gold:#ffe6a6;--white:#f7f9ff;--muted:#b9c5e8}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--white);font-family:Poppins,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -10%,rgba(61,104,202,.3),transparent 42%),radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#fff,transparent),linear-gradient(180deg,#070a24,#111844 62%,#21164d);background-size:auto,200px 200px,200px 200px,100% 100%;text-align:center;padding:25px 15px}main{width:min(100%,650px);margin:auto}.back{display:inline-block;color:#bfefff;text-decoration:none;margin:5px 0 28px;font-size:.85rem}.pre{font:600 .7rem Orbitron,sans-serif;letter-spacing:2px;color:var(--cyan)}h1{font:800 clamp(1.7rem,7vw,2.7rem) Orbitron,sans-serif;margin:12px 0;color:white}p{color:#dbe5ff}.panel{margin:28px auto;padding:25px 18px;border:1px solid rgba(98,231,255,.3);border-radius:24px;background:linear-gradient(145deg,rgba(30,48,112,.8),rgba(15,24,67,.9));box-shadow:0 18px 55px #0006}.orbit{width:min(66vw,260px);aspect-ratio:1;margin:12px auto 22px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 25%,#a2f2ff,#329ddc 58%,#174b9c);box-shadow:inset -15px -20px 30px #07143e88,0 0 0 10px #ffffff0a,0 0 35px #62e7ff55}.orbit:before{content:"";position:absolute;inset:12%;border:3px solid #dffaff9c;border-radius:50%;transform:rotate(-28deg) scaleY(.42)}.orbit:after{content:"";position:absolute;width:16px;height:12px;border-radius:50%;background:#173b8066;top:30%;left:27%;box-shadow:58px 70px 0 -4px #fff4,-28px 80px 0 -3px #173b8066}.number{position:relative;z-index:1;font:800 clamp(4rem,20vw,6.8rem) Orbitron,sans-serif;text-shadow:0 5px 22px #001}.orbit.rolling{animation:planetSpin .65s ease-in-out infinite alternate}.orbit.rolling .number{animation:numberPulse .18s linear infinite alternate}@keyframes planetSpin{from{transform:rotate(-8deg) scale(.98)}to{transform:rotate(8deg) scale(1.04)}}@keyframes numberPulse{from{filter:blur(0)}to{filter:blur(1.5px)}}button{border:0;border-radius:14px;padding:15px 25px;background:linear-gradient(135deg,#ffad68,#ed642d);color:#fff;font:600 .85rem Orbitron,sans-serif;cursor:pointer;box-shadow:0 8px 24px #ed642d44;min-width:210px}button:disabled{opacity:.55;cursor:wait}.result{min-height:65px;margin:20px auto 0;color:var(--gold);font-size:1.05rem;line-height:1.6}.winner{display:block;font:800 clamp(1.4rem,6vw,2rem) Orbitron,sans-serif;color:#8cf0c6;margin-top:6px}.hint{font-size:.75rem;color:var(--muted)}
-</style></head><body><main><a class="back" href="index.html">← Voltar para os planetas</a><div class="pre">MISSÃO PETER · MOMENTO DO SORTEIO</div><h1>Central de Sorteio</h1><p>Prepare-se para descobrir quem foi escolhido nesta viagem espacial!</p><section class="panel"><div class="orbit" id="orbit"><div class="number" id="numero">?</div></div><button id="sortear">🚀 INICIAR SORTEIO</button><div class="result" id="resultado" aria-live="polite">Clique para sortear um número de 0 a 100.</div><p class="hint">O nome será consultado automaticamente quando o número sorteado tiver uma reserva.</p></section></main>
+:root{--cyan:#62e7ff;--gold:#ffe6a6;--white:#f7f9ff;--muted:#c3cdee}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{overflow-x:clip}
+body{margin:0;min-height:100vh;color:var(--white);font-family:'Poppins',system-ui,sans-serif;text-align:center;background:#070a24;padding:18px 14px 0}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(rgba(5,8,32,.22),rgba(5,8,32,.45)),var(--img-fundo,linear-gradient(180deg,#070a24,#111844 62%,#21164d)) center top/cover no-repeat}
+main{position:relative;width:min(100%,560px);margin:0 auto}
+img[data-img]:not([src]){visibility:hidden}
+.back{display:inline-block;color:#bfefff;text-decoration:none;margin:2px 0 14px;font-size:.82rem;opacity:.9}
+
+/* painéis (com imagem; se faltar, usa o estilo neon) */
+.pn{border:1.5px solid rgba(98,231,255,.5);border-radius:22px;background:linear-gradient(160deg,rgba(18,30,92,.78),rgba(8,14,52,.82));box-shadow:0 0 22px rgba(60,160,255,.25)}
+.pn.tem-img{border:0;box-shadow:none;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;background-position:center}
+.ico{width:34px;height:34px;object-fit:contain;flex:none}
+
+/* topo */
+.topo{position:relative;display:flex;justify-content:center;align-items:center;min-height:150px;margin-bottom:10px}
+.titulo{position:relative;z-index:2;width:66%;padding:20px 14px 22px}
+.pre{font:600 .44rem 'Orbitron',sans-serif;letter-spacing:1.1px;color:var(--cyan)}
+h1{margin:6px 0 0;font:italic 800 clamp(1.5rem,7.5vw,2.5rem)/1 'Poppins',sans-serif}
+h1 span{display:inline-block;-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .t1{background-image:linear-gradient(180deg,#fff 25%,#a9d4ff);filter:drop-shadow(0 3px 8px rgba(60,140,255,.55))}
+h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 72%);filter:drop-shadow(0 3px 10px rgba(255,140,40,.65))}
+.foguete{position:absolute;left:-1%;top:2%;width:26%;height:auto;z-index:3;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
+.cometa{position:absolute;left:-6%;top:16%;width:24%;height:auto;z-index:1}
+.saturno{position:absolute;right:-1%;top:0;width:26%;height:auto;z-index:3}
+.est-top{position:absolute;right:6%;bottom:6%;width:8%;height:auto;z-index:3}
+
+.faixa{display:flex;align-items:center;gap:12px;padding:16px 20px;margin:10px auto;font-size:.9rem;line-height:1.45;text-align:left;min-height:68px}
+.faixa p{margin:0;flex:1;text-align:center;color:#eaf0ff}
+
+/* palco da esfera */
+.palco{position:relative;width:min(88vw,430px);aspect-ratio:1;margin:12px auto 0;display:grid;place-items:center}
+.galaxia{position:absolute;left:50%;top:50%;width:150%;max-width:none;height:auto;transform:translate(-50%,-50%);opacity:.5;mix-blend-mode:screen;pointer-events:none;z-index:0}
+.luz{position:absolute;left:50%;top:50%;width:135%;max-width:none;height:auto;transform:translate(-50%,-50%);opacity:.75;mix-blend-mode:screen;pointer-events:none;z-index:1;animation:respirar 4s ease-in-out infinite}
+.asteroide{position:absolute;height:auto;pointer-events:none;z-index:4}
+.ast1{left:-12%;top:20%;width:22%}.ast2{right:-12%;bottom:12%;width:26%;transform:scaleX(-1) rotate(12deg)}
+.orbit{position:relative;z-index:3;width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#a2f2ff,#329ddc 58%,#174b9c);box-shadow:inset -15px -20px 30px #07143e88,0 0 35px #62e7ff55;transform:scale(.7)}
+.orbit.tem-img{background:none;box-shadow:none;transform:none}
+.esfera{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.number{position:relative;z-index:2;font:800 clamp(3.8rem,24vw,7.4rem) 'Orbitron',sans-serif;color:#fff;text-shadow:0 5px 22px #001,0 0 18px rgba(98,231,255,.55)}
+.orbit.rolling .number{animation:tremer .12s linear infinite alternate}
+.orbit.girando .esfera,.orbit.girando:not(.tem-img){animation:giro 2.7s cubic-bezier(.12,.7,.2,1) forwards}
+.number.revelado{color:#fff6c9;text-shadow:0 0 22px #ffd36b,0 0 52px #ff9d2f;animation:pop .85s cubic-bezier(.2,1.4,.4,1)}
+@keyframes giro{from{transform:rotate(0)}to{transform:rotate(1080deg)}}
+@keyframes tremer{from{filter:blur(0);transform:scale(1)}to{filter:blur(1.6px);transform:scale(1.04)}}
+@keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes respirar{0%,100%{opacity:.6}50%{opacity:.9}}
+
+/* explosão de luz */
+.flash{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,236,160,.85) 25%,transparent 62%);opacity:0;pointer-events:none;z-index:6}
+.onda{position:absolute;inset:8%;border:4px solid rgba(255,225,140,.9);border-radius:50%;opacity:0;pointer-events:none;z-index:5}
+.fagulhas{position:absolute;inset:0;pointer-events:none;z-index:7}
+.fagulhas span{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd36b 60%,transparent 70%) center/contain no-repeat;animation:voar .95s ease-out forwards}
+.explode .flash{animation:clarao .9s ease-out}
+.explode .onda{animation:onda 1s ease-out}
+.explode .luz{animation:burst 1.2s ease-out}
+@keyframes clarao{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes onda{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(1);opacity:.75}30%{transform:translate(-50%,-50%) scale(1.35);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:.75}}
+@keyframes voar{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(180deg);opacity:0}}
+
+/* botão de lançamento */
+.lancar{position:relative;width:min(100%,520px);margin:-6px auto 0;display:grid;justify-items:center}
+.base{width:112%;max-width:none;height:auto;display:none;pointer-events:none}
+.lancar.com-base .base{display:block}
+#sortear{position:relative;z-index:2;width:min(88%,440px);min-height:84px;border:0;border-radius:44px;padding:0 18px;cursor:pointer;color:#fff;
+  font:italic 800 clamp(1.05rem,5vw,1.4rem) 'Poppins',sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #b3410f,0 0 10px rgba(120,40,0,.55);
+  background:linear-gradient(180deg,#ffb15c,#f0641f);box-shadow:0 10px 28px rgba(237,100,45,.4);transition:transform .15s,filter .15s}
+#sortear.tem-img{background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;background-position:center;box-shadow:none}
+.lancar.com-base #sortear{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%)}
+#sortear:active{filter:brightness(1.1)}
+.lancar:not(.com-base) #sortear:active{transform:scale(.97)}
+.lancar.com-base #sortear:active{transform:translate(-50%,-50%) scale(.97)}
+#sortear:disabled{filter:grayscale(.3) brightness(.9);cursor:wait}
+
+/* resultado e informação */
+.clique .mao{font-size:1.7rem;flex:none}
+.result{flex:1;text-align:center;color:#fff;font-size:.95rem;line-height:1.5}
+.result b{color:#ffe34d;font-size:1.1em}
+.winner{display:block;margin-top:4px;font:800 clamp(1.3rem,6vw,1.8rem) 'Orbitron',sans-serif;color:#8cf0c6;text-shadow:0 0 14px rgba(140,240,198,.5)}
+.info{display:flex;align-items:center;gap:12px;padding:15px 20px;margin:10px auto;font-size:.82rem;line-height:1.45}
+.info p{margin:0;flex:1;text-align:center;color:#dbe5ff}
+.chao{position:relative;overflow:hidden;margin:-26px -14px 0;pointer-events:none;z-index:-1}
+.terra{display:block;position:relative;left:50%;width:min(135vw,900px);max-width:none;height:auto;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.luz{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Voltar para os planetas</a>
+
+  <header class="topo">
+    <img class="cometa" data-img="cometa" alt="" aria-hidden="true">
+    <img class="foguete" data-img="foguete" alt="" aria-hidden="true">
+    <div class="titulo pn" data-bg="painelTitulo">
+      <div class="pre">MISSÃO PETER · MOMENTO DO SORTEIO</div>
+      <h1><span class="t1">Central de</span><br><span class="t2">Sorteio</span></h1>
+    </div>
+    <img class="saturno" data-img="saturno" alt="" aria-hidden="true">
+    <img class="est-top" data-img="estrela" alt="" aria-hidden="true">
+  </header>
+
+  <div class="faixa pn" data-bg="painelSec"><img class="ico" data-img="estrela" alt=""><p>Prepare-se para descobrir quem foi escolhido nesta viagem espacial!</p></div>
+
+  <section class="palco" id="palco">
+    <img class="galaxia" data-img="galaxia" alt="" aria-hidden="true">
+    <img class="luz" data-img="luz" alt="" aria-hidden="true">
+    <img class="asteroide ast1" data-img="asteroides" alt="" aria-hidden="true">
+    <img class="asteroide ast2" data-img="asteroides" alt="" aria-hidden="true">
+    <div class="orbit" id="orbit">
+      <img class="esfera" data-img="esfera" alt="">
+      <div class="number" id="numero">?</div>
+    </div>
+    <div class="flash"></div><div class="onda"></div><div class="fagulhas" id="fagulhas"></div>
+  </section>
+
+  <div class="lancar" id="lancar">
+    <img class="base" data-img="base" alt="" aria-hidden="true">
+    <button id="sortear" data-bg="botao" type="button">INICIAR SORTEIO »</button>
+  </div>
+
+  <div class="faixa clique pn" data-bg="painelSec"><span class="mao" aria-hidden="true">👆</span><div class="result" id="resultado" aria-live="polite">Clique para sortear um número de <b>0 a 100</b>.</div></div>
+
+  <div class="info pn" data-bg="painelInfo"><img class="ico" data-img="info" alt=""><p>O nome será consultado automaticamente quando o número sorteado tiver uma reserva.</p></div>
+</main>
+<div class="chao"><img class="terra" data-img="terra" alt="" aria-hidden="true"></div>
+
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTWGS2TRBHIBUJxF47kaFPlh6AkHtqNJctoHH8AjOeLaMsg/exec';
-const btn=document.getElementById('sortear'),num=document.getElementById('numero'),orbit=document.getElementById('orbit'),result=document.getElementById('resultado');let rodando=false;
-btn.onclick=async()=>{if(rodando)return;rodando=true;btn.disabled=true;btn.textContent='SORTEANDO...';result.textContent='A nave está percorrendo os números...';orbit.classList.add('rolling');const final=Math.floor(Math.random()*101);let count=0;const anim=setInterval(()=>{num.textContent=Math.floor(Math.random()*101);count++;if(count>=34){clearInterval(anim);num.textContent=final;orbit.classList.remove('rolling');mostrarResultado(final);}},75);};
-async function mostrarResultado(n){if(n===0){result.innerHTML='O número sorteado foi <b>0</b>. Não há reserva cadastrada para esse número.';finalizar();return;}try{const r=await fetch(API_URL+'?acao=buscarSorteado&numero='+n);const j=await r.json();if(j.ok&&j.nome){result.innerHTML='Número sorteado: <b>'+n+'</b><span class="winner">'+esc(j.nome)+'</span>Parabéns! Temos nosso participante!';}else{result.innerHTML='O número sorteado foi <b>'+n+'</b>, mas não possui reserva cadastrada.';}}catch(e){result.textContent='Número sorteado: '+n+'. Não foi possível consultar o nome agora.';}finalizar();}
-function finalizar(){rodando=false;btn.disabled=false;btn.textContent='↻ SORTEAR NOVAMENTE';}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-</script></body></html>
+
+// ===== IMAGENS (nomes dos arquivos no GitHub) =====
+// Cada imagem é procurada primeiro na pasta indicada, depois na raiz e nas outras pastas.
+const PASTAS={raiz:'',esp:'Elementos espaciais/',pain:'Painéis e botão/',ico:'Ícones/',efe:'Efeitos visuais/',fundo:'Fundo/'};
+const ARQ={
+  foguete:['esp','01_foguete_decorativo.png'],esfera:['esp','02_esfera_sorteio.png'],saturno:['esp','04_planeta_saturno.png'],
+  asteroides:['esp','05_asteroides.png'],terra:['esp','06_planeta_terra.png'],
+  painelTitulo:['pain','03_painel_titulo.png'],botao:['pain','07_botao_iniciar.png'],painelSec:['pain','08_painel_secundario.png'],
+  painelInfo:['pain','09_painel_informativo.png'],base:['pain','10_base_da_esfera.png'],
+  info:['ico','11_icone_informacao.png'],trofeu:['ico','12_icone_trofeu.png'],estrela:['ico','13_icone_estrela.png'],grupo:['ico','14_icone_grupo.png'],
+  galaxia:['efe','15_galaxia_decorativa.png'],luz:['efe','16_efeito_luminoso.png'],cometa:['efe','17_cometa.png'],
+  fundo:['fundo','18_fundo_espacial_sorteio_1080x1920.jpg']
+};
+const URLS={};
+const $=id=>document.getElementById(id);
+const reduz=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function testarImg(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u;});}
+async function resolverImg(k){
+  const [p,f]=ARQ[k];
+  const cand=[PASTAS[p]+f,f,...Object.values(PASTAS).map(x=>x+f)];
+  for(const c of [...new Set(cand)]){const u=new URL(encodeURI(c),location.href).href;if(await testarImg(u)){URLS[k]=u;return;}}
+}
+async function iniciarImagens(){
+  await Promise.all(Object.keys(ARQ).map(resolverImg));
+  document.querySelectorAll('[data-img]').forEach(el=>{const u=URLS[el.dataset.img];if(u)el.src=u;else el.style.display='none';});
+  document.querySelectorAll('[data-bg]').forEach(el=>{const u=URLS[el.dataset.bg];if(u){el.style.backgroundImage='url("'+u+'")';el.classList.add('tem-img');}});
+  if(URLS.fundo)document.documentElement.style.setProperty('--img-fundo','url("'+URLS.fundo+'")');
+  if(URLS.esfera)$('orbit').classList.add('tem-img');
+  if(URLS.base)$('lancar').classList.add('com-base');
+}
+
+// ===== SORTEIO =====
+const btn=$('sortear'),num=$('numero'),orbit=$('orbit'),result=$('resultado'),palco=$('palco');
+let rodando=false;
+btn.onclick=()=>{
+  if(rodando)return;rodando=true;btn.disabled=true;btn.textContent='SORTEANDO...';
+  result.textContent='A nave está percorrendo os números...';
+  num.classList.remove('revelado');orbit.classList.add('rolling');if(!reduz)orbit.classList.add('girando');
+  const final=Math.floor(Math.random()*101),total=reduz?10:34;let i=0;
+  (function passo(){
+    if(i>=total){num.textContent=final;terminar(final);return;}
+    num.textContent=Math.floor(Math.random()*101);
+    const atraso=reduz?40:45+i*i*0.085;i++;setTimeout(passo,atraso);
+  })();
+};
+function terminar(n){
+  orbit.classList.remove('rolling','girando');num.classList.remove('revelado');void num.offsetWidth;num.classList.add('revelado');
+  explosao();mostrarResultado(n);
+}
+function explosao(){
+  if(reduz)return;
+  palco.classList.remove('explode');void palco.offsetWidth;palco.classList.add('explode');
+  const f=$('fagulhas');f.innerHTML='';
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span'),ang=Math.random()*Math.PI*2,d=90+Math.random()*150;
+    s.style.setProperty('--dx',Math.cos(ang)*d+'px');s.style.setProperty('--dy',Math.sin(ang)*d+'px');s.style.animationDelay=(Math.random()*.12)+'s';
+    if(URLS.estrela){s.style.backgroundImage='url("'+URLS.estrela+'")';s.style.borderRadius='0';}
+    f.appendChild(s);
+  }
+  setTimeout(()=>{palco.classList.remove('explode');f.innerHTML='';},1600);
+}
+async function mostrarResultado(n){
+  if(n===0){result.innerHTML='O número sorteado foi <b>0</b>. Não há reserva cadastrada para esse número.';finalizar();return;}
+  try{
+    const r=await fetch(API_URL+'?acao=buscarSorteado&numero='+n);const j=await r.json();
+    if(j.ok&&j.nome){result.innerHTML='Número sorteado: <b>'+n+'</b><span class="winner">'+esc(j.nome)+'</span>Parabéns! Temos nosso participante!';}
+    else{result.innerHTML='O número sorteado foi <b>'+n+'</b>, mas não possui reserva cadastrada.';}
+  }catch(e){result.textContent='Número sorteado: '+n+'. Não foi possível consultar o nome agora.';}
+  finalizar();
+}
+function finalizar(){rodando=false;btn.disabled=false;btn.textContent='↻ SORTEAR NOVAMENTE';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+iniciarImagens();
+</script>
+</body>
+</html>
