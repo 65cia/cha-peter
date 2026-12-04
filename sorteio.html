@@ -32,7 +32,6 @@ h1 span{display:inline-block;-webkit-background-clip:text;background-clip:text;c
 h1 .t1{background-image:linear-gradient(180deg,#fff 25%,#a9d4ff);filter:drop-shadow(0 3px 8px rgba(60,140,255,.55))}
 h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 72%);filter:drop-shadow(0 3px 10px rgba(255,140,40,.65))}
 .foguete{position:absolute;left:-1%;top:2%;width:26%;height:auto;z-index:3;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
-.cometa{position:absolute;left:-6%;top:16%;width:24%;height:auto;z-index:1}
 .saturno{position:absolute;right:-1%;top:0;width:26%;height:auto;z-index:3}
 .est-top{position:absolute;right:6%;bottom:6%;width:8%;height:auto;z-index:3}
 
@@ -42,9 +41,10 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
 /* palco da esfera */
 .palco{position:relative;width:min(88vw,430px);aspect-ratio:1;margin:12px auto 0;display:grid;place-items:center}
 .galaxia{position:absolute;left:50%;top:50%;width:150%;max-width:none;height:auto;transform:translate(-50%,-50%);opacity:.5;mix-blend-mode:screen;pointer-events:none;z-index:0}
-.luz{position:absolute;left:50%;top:50%;width:135%;max-width:none;height:auto;transform:translate(-50%,-50%);opacity:.75;mix-blend-mode:screen;pointer-events:none;z-index:1;animation:respirar 4s ease-in-out infinite}
+.luz{position:absolute;left:50%;top:50%;width:122%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(98,231,255,.45) 0,rgba(70,120,255,.22) 40%,transparent 68%);pointer-events:none;z-index:1;animation:respirar 4s ease-in-out infinite}
+.lua{position:absolute;left:-7%;top:-3%;width:21%;height:auto;z-index:4;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,255,255,.35))}
 .asteroide{position:absolute;height:auto;pointer-events:none;z-index:4}
-.ast1{left:-12%;top:20%;width:22%}.ast2{right:-12%;bottom:12%;width:26%;transform:scaleX(-1) rotate(12deg)}
+.ast1{left:-10%;top:58%;width:22%}.ast2{right:-12%;bottom:12%;width:26%;transform:scaleX(-1) rotate(12deg)}
 .orbit{position:relative;z-index:3;width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
   background:radial-gradient(circle at 32% 25%,#a2f2ff,#329ddc 58%,#174b9c);box-shadow:inset -15px -20px 30px #07143e88,0 0 35px #62e7ff55;transform:scale(.7)}
 .orbit.tem-img{background:none;box-shadow:none;transform:none}
@@ -72,17 +72,14 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
 @keyframes voar{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(180deg);opacity:0}}
 
 /* botão de lançamento */
-.lancar{position:relative;width:min(100%,520px);margin:-6px auto 0;display:grid;justify-items:center}
-.base{width:112%;max-width:none;height:auto;display:none;pointer-events:none}
-.lancar.com-base .base{display:block}
+.lancar{position:relative;width:min(100%,520px);margin:-6px auto 0;padding-bottom:22px;display:grid;justify-items:center}
+.lancar::before{content:"";position:absolute;left:50%;bottom:6px;width:112%;height:64px;transform:translateX(-50%);border-radius:50%;border:2px solid rgba(98,231,255,.55);background:radial-gradient(ellipse,rgba(40,90,200,.55),rgba(10,20,80,.3) 70%);box-shadow:0 0 22px rgba(98,231,255,.35),inset 0 0 18px rgba(98,231,255,.25)}
 #sortear{position:relative;z-index:2;width:min(88%,440px);min-height:84px;border:0;border-radius:44px;padding:0 18px;cursor:pointer;color:#fff;
   font:italic 800 clamp(1.05rem,5vw,1.4rem) 'Poppins',sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 #b3410f,0 0 10px rgba(120,40,0,.55);
   background:linear-gradient(180deg,#ffb15c,#f0641f);box-shadow:0 10px 28px rgba(237,100,45,.4);transition:transform .15s,filter .15s}
 #sortear.tem-img{background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;background-position:center;box-shadow:none}
-.lancar.com-base #sortear{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%)}
 #sortear:active{filter:brightness(1.1)}
-.lancar:not(.com-base) #sortear:active{transform:scale(.97)}
-.lancar.com-base #sortear:active{transform:translate(-50%,-50%) scale(.97)}
+#sortear:active{transform:scale(.97)}
 #sortear:disabled{filter:grayscale(.3) brightness(.9);cursor:wait}
 
 /* resultado e informação */
@@ -102,7 +99,6 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
   <a class="back" href="index.html">← Voltar para os planetas</a>
 
   <header class="topo">
-    <img class="cometa" data-img="cometa" alt="" aria-hidden="true">
     <img class="foguete" data-img="foguete" alt="" aria-hidden="true">
     <div class="titulo pn" data-bg="painelTitulo">
       <div class="pre">MISSÃO PETER · MOMENTO DO SORTEIO</div>
@@ -116,7 +112,8 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
 
   <section class="palco" id="palco">
     <img class="galaxia" data-img="galaxia" alt="" aria-hidden="true">
-    <img class="luz" data-img="luz" alt="" aria-hidden="true">
+    <div class="luz"></div>
+    <img class="lua" data-img="lua" alt="" aria-hidden="true">
     <img class="asteroide ast1" data-img="asteroides" alt="" aria-hidden="true">
     <img class="asteroide ast2" data-img="asteroides" alt="" aria-hidden="true">
     <div class="orbit" id="orbit">
@@ -127,13 +124,12 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
   </section>
 
   <div class="lancar" id="lancar">
-    <img class="base" data-img="base" alt="" aria-hidden="true">
     <button id="sortear" data-bg="botao" type="button">INICIAR SORTEIO »</button>
   </div>
 
-  <div class="faixa clique pn" data-bg="painelSec"><span class="mao" aria-hidden="true">👆</span><div class="result" id="resultado" aria-live="polite">Clique para sortear um número de <b>0 a 100</b>.</div></div>
+  <div class="faixa clique pn" data-bg="painelSec"><span class="mao" id="mao" aria-hidden="true">👆</span><div class="result" id="resultado" aria-live="polite">Clique para sortear um número de <b>0 a 100</b>.</div></div>
 
-  <div class="info pn" data-bg="painelInfo"><img class="ico" data-img="info" alt=""><p>O nome será consultado automaticamente quando o número sorteado tiver uma reserva.</p></div>
+  <div class="info pn" data-bg="painelInfo"><img class="ico" data-img="duvida" alt=""><p>O nome será consultado automaticamente quando o número sorteado tiver uma reserva.</p></div>
 </main>
 <div class="chao"><img class="terra" data-img="terra" alt="" aria-hidden="true"></div>
 
@@ -145,12 +141,11 @@ const API_URL='https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTW
 const PASTAS={raiz:'',esp:'Elementos espaciais/',pain:'Painéis e botão/',ico:'Ícones/',efe:'Efeitos visuais/',fundo:'Fundo/'};
 const ARQ={
   foguete:['esp','01_foguete_decorativo.png'],esfera:['esp','02_esfera_sorteio.png'],saturno:['esp','04_planeta_saturno.png'],
-  asteroides:['esp','05_asteroides.png'],terra:['esp','06_planeta_terra.png'],
-  painelTitulo:['pain','03_painel_titulo.png'],botao:['pain','07_botao_iniciar.png'],painelSec:['pain','08_painel_secundario.png'],
-  painelInfo:['pain','09_painel_informativo.png'],base:['pain','10_base_da_esfera.png'],
-  info:['ico','11_icone_informacao.png'],trofeu:['ico','12_icone_trofeu.png'],estrela:['ico','13_icone_estrela.png'],grupo:['ico','14_icone_grupo.png'],
-  galaxia:['efe','15_galaxia_decorativa.png'],luz:['efe','16_efeito_luminoso.png'],cometa:['efe','17_cometa.png'],
-  fundo:['fundo','18_fundo_espacial_sorteio_1080x1920.jpg']
+  asteroides:['esp','05_asteroides.png'],terra:['esp','06_planeta_terra.png'],lua:['esp','16_lua.png'],
+  painelTitulo:['pain','03_painel_titulo.png'],botao:['pain','07_botao_iniciar.png'],painelSec:['pain','08_painel_secundario.png'],painelInfo:['pain','09_painel_informativo.png'],
+  trofeu:['ico','10_icone_trofeu.png'],estrela:['ico','11_icone_estrela.png'],mao:['ico','12_icone_mao_apontando.png'],grupo:['ico','13_icone_grupo.png'],duvida:['ico','14_icone_duvida.png'],
+  galaxia:['efe','15_galaxia_decorativa.png'],
+  fundo:['fundo','17_fundo_espacial_sorteio_1080x1920.jpg']
 };
 const URLS={};
 const $=id=>document.getElementById(id);
@@ -167,7 +162,7 @@ async function iniciarImagens(){
   document.querySelectorAll('[data-bg]').forEach(el=>{const u=URLS[el.dataset.bg];if(u){el.style.backgroundImage='url("'+u+'")';el.classList.add('tem-img');}});
   if(URLS.fundo)document.documentElement.style.setProperty('--img-fundo','url("'+URLS.fundo+'")');
   if(URLS.esfera)$('orbit').classList.add('tem-img');
-  if(URLS.base)$('lancar').classList.add('com-base');
+  if(URLS.mao)$('mao').innerHTML='<img class="ico" src="'+URLS.mao+'" alt="">';
 }
 
 // ===== SORTEIO =====

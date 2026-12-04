@@ -1,0 +1,25 @@
+PACOTE CENTRAL DE SORTEIO — CORRIGIDO
+
+Cada elemento foi recortado separadamente. Os PNGs têm transparência real. O fundo está em JPG.
+Todos os arquivos de imagem estão abaixo de 200 KB.
+
+ARQUIVOS:
+01_foguete_decorativo.png
+02_esfera_sorteio.png
+03_painel_titulo.png
+04_planeta_saturno.png
+05_asteroides.png
+06_planeta_terra.png
+07_botao_iniciar.png
+08_painel_secundario.png
+09_painel_informativo.png
+10_icone_trofeu.png
+11_icone_estrela.png
+12_icone_mao_apontando.png
+13_icone_grupo.png
+14_icone_duvida.png
+15_galaxia_decorativa.png
+16_lua.png
+17_fundo_espacial_sorteio_1080x1920.jpg
+
+Os textos devem ser inseridos pelo HTML/CSS.
