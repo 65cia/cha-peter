@@ -51,9 +51,19 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
 .esfera{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .number{position:relative;z-index:2;font:800 clamp(3.8rem,24vw,7.4rem) 'Orbitron',sans-serif;color:#fff;text-shadow:0 5px 22px #001,0 0 18px rgba(98,231,255,.55)}
 .orbit.rolling .number{animation:tremer .12s linear infinite alternate}
-.orbit.girando .esfera,.orbit.girando:not(.tem-img){animation:giro 2.7s cubic-bezier(.12,.7,.2,1) forwards}
+.orbit.rolling .esfera{animation:vibra .09s linear infinite alternate}
 .number.revelado{color:#fff6c9;text-shadow:0 0 22px #ffd36b,0 0 52px #ff9d2f;animation:pop .85s cubic-bezier(.2,1.4,.4,1)}
-@keyframes giro{from{transform:rotate(0)}to{transform:rotate(1080deg)}}
+@keyframes vibra{from{transform:translate(-1.5px,1px);filter:brightness(1)}to{transform:translate(1.5px,-1px);filter:brightness(1.18)}}
+.anel-wrap{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-16deg);perspective:700px;pointer-events:none;opacity:0;transition:opacity .35s}
+.anel-wrap.tras{z-index:2;clip-path:inset(0 0 50% 0)}
+.anel-wrap.frente{z-index:5;clip-path:inset(50% 0 0 0)}
+.palco.rolando .anel-wrap{opacity:1}
+.anel{width:100%;height:100%;border-radius:50%;transform:rotateX(76deg);
+  background:conic-gradient(rgba(98,231,255,0) 0 52%,rgba(98,231,255,.85) 90%,#fff 100%),linear-gradient(rgba(98,231,255,.22),rgba(98,231,255,.22));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+  filter:drop-shadow(0 0 8px rgba(98,231,255,.9))}
+.palco.rolando .anel{animation:orbita 2.7s cubic-bezier(.12,.7,.2,1) forwards}
+@keyframes orbita{from{transform:rotateX(76deg) rotateZ(0)}to{transform:rotateX(76deg) rotateZ(1080deg)}}
 @keyframes tremer{from{filter:blur(0);transform:scale(1)}to{filter:blur(1.6px);transform:scale(1.04)}}
 @keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
 @keyframes respirar{0%,100%{opacity:.6}50%{opacity:.9}}
@@ -116,10 +126,12 @@ h1 .t2{font-size:1.45em;background-image:linear-gradient(180deg,#ffe08a,#ff8a1f 
     <img class="lua" data-img="lua" alt="" aria-hidden="true">
     <img class="asteroide ast1" data-img="asteroides" alt="" aria-hidden="true">
     <img class="asteroide ast2" data-img="asteroides" alt="" aria-hidden="true">
+    <div class="anel-wrap tras"><div class="anel"></div></div>
     <div class="orbit" id="orbit">
       <img class="esfera" data-img="esfera" alt="">
       <div class="number" id="numero">?</div>
     </div>
+    <div class="anel-wrap frente"><div class="anel"></div></div>
     <div class="flash"></div><div class="onda"></div><div class="fagulhas" id="fagulhas"></div>
   </section>
 
@@ -141,7 +153,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbztSOLYj5dvtI25cnnohy8zTW
 const PASTAS={raiz:'',esp:'Elementos espaciais/',pain:'Painéis e botão/',ico:'Ícones/',efe:'Efeitos visuais/',fundo:'Fundo/'};
 const ARQ={
   foguete:['esp','01_foguete_decorativo.png'],esfera:['esp','02_esfera_sorteio.png'],saturno:['esp','04_planeta_saturno.png'],
-  asteroides:['esp','05_asteroides.png'],terra:['esp','06_pla456neta_terra.png'],lua:['esp','16_lua.png'],
+  asteroides:['esp','05_asteroides.png'],terra:['esp','06_planeta_terra.png'],lua:['esp','16_lua.png'],
   painelTitulo:['pain','03_painel_titulo.png'],botao:['pain','07_botao_iniciar.png'],painelSec:['pain','08_painel_secundario.png'],painelInfo:['pain','09_painel_informativo.png'],
   trofeu:['ico','10_icone_trofeu.png'],estrela:['ico','11_icone_estrela.png'],mao:['ico','12_icone_mao_apontando.png'],grupo:['ico','13_icone_grupo.png'],duvida:['ico','14_icone_duvida.png'],
   galaxia:['efe','15_galaxia_decorativa.png'],
@@ -171,7 +183,7 @@ let rodando=false;
 btn.onclick=()=>{
   if(rodando)return;rodando=true;btn.disabled=true;btn.textContent='SORTEANDO...';
   result.textContent='A nave está percorrendo os números...';
-  num.classList.remove('revelado');orbit.classList.add('rolling');if(!reduz)orbit.classList.add('girando');
+  num.classList.remove('revelado');orbit.classList.add('rolling');if(!reduz)palco.classList.add('rolando');
   const final=Math.floor(Math.random()*101),total=reduz?10:34;let i=0;
   (function passo(){
     if(i>=total){num.textContent=final;terminar(final);return;}
@@ -180,7 +192,7 @@ btn.onclick=()=>{
   })();
 };
 function terminar(n){
-  orbit.classList.remove('rolling','girando');num.classList.remove('revelado');void num.offsetWidth;num.classList.add('revelado');
+  orbit.classList.remove('rolling');palco.classList.remove('rolando');num.classList.remove('revelado');void num.offsetWidth;num.classList.add('revelado');
   explosao();mostrarResultado(n);
 }
 function explosao(){
